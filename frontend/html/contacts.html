@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contactos — exe.cuTIva</title>
+  <script src="../js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../css/style.css">
 </head>
@@ -31,9 +32,11 @@
 
   <script src="../js/config.js"></script>
   <script src="../js/components.js"></script>
+  <script src="../js/readingOptions.js"></script>
   <script src="../js/language.js"></script>
   <script src="../js/UI.js"></script>
   <script src="../js/auth.js"></script>
+  <script src="../js/documentViewer.js"></script>
     
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -42,7 +45,8 @@
         if (user) nomeContacto.value = user;
         document.getElementById('form-contacto').addEventListener('submit', event => { 
             event.preventDefault();
-            showAlerts('Mensagem enviada com sucesso. Entraremos em contacto em breve.', 'sucesso');
+            showAlerts('O envio de mensagens ainda não está disponível. Contacta a equipa por outro canal.',
+    'erro');
             event.currentTarget.reset(); 
             if (user) nomeContacto.value = user; 
         });

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <circle cx="14" cy="14" r="14" fill="#f26e5e"/>
+  <text
+    x="14"
+    y="14"
+    text-anchor="middle"
+    dominant-baseline="central"
+    font-family="Georgia, serif"
+    font-size="19"
+    fill="#ffffff"
+  >e.</text>
+</svg>

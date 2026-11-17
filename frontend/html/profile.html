@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Os meus dados — exe.cuTIva</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script src="../js/theme.js"></script>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="app-page profile-page">
+    <main class="profile-main">
+        <section class="profile-card" aria-labelledby="profile-title">
+            <p class="app-eyebrow">A tua conta</p>
+            <h1 id="profile-title">Os meus dados</h1>
+            <p class="profile-intro">Actualiza o teu nome, a fotografia de perfil ou a palavra-passe.</p>
+
+            <p id="profile-message" class="form-message" role="status" aria-live="polite"></p>
+
+            <form id="profile-form" class="app-form">
+                <div class="avatar-editor">
+                    <img id="avatar-preview" class="avatar-preview" alt="Pré-visualização do avatar">
+                    <div class="avatar-fields">
+                        <label for="avatar">Fotografia de perfil</label>
+                        <input id="avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/webp">
+                        <small>PNG, JPEG ou WebP. Máximo: 1,5 MB.</small>
+                    </div>
+                </div>
+
+                <label for="username">Nome</label>
+                <input id="username" name="username" type="text" autocomplete="name" maxlength="120" required>
+
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" readonly>
+                <small class="profile-help">O email é usado para iniciar sessão e não pode ser alterado aqui.</small>
+
+                <hr class="profile-divider">
+                <h2>Alterar palavra-passe</h2>
+                <p class="profile-help">Deixa estes campos vazios se não quiseres alterar a palavra-passe.</p>
+
+                <label for="current-password">Palavra-passe actual</label>
+                <input id="current-password" name="current_password" type="password" autocomplete="current-password">
+
+                <label for="new-password">Nova palavra-passe</label>
+                <input id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="8">
+
+                <label for="confirm-password">Confirmar nova palavra-passe</label>
+                <input id="confirm-password" type="password" autocomplete="new-password" minlength="8">
+
+                <button id="save-profile" class="app-primary-button" type="submit">
+                    <span>Guardar alterações</span><span aria-hidden="true">→</span>
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/readingOptions.js"></script>
+    <script src="../js/language.js"></script>
+    <script src="../js/UI.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/profile.js"></script>
+<script src="../js/documentViewer.js"></script>
+</body>
+</html>

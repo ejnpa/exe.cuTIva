@@ -16,7 +16,7 @@ class LanguageManager {
     async loadDictionary(){
         try{
             const response = await fetch(
-                `locales/${encodeURIComponent(this.currentLang)}.json`
+                `/locales/${encodeURIComponent(this.currentLang)}.json`
             );
 
             if (!response.ok) throw new Error(`Erro ao carregar ficheiro de idioma: ${response.status}`);

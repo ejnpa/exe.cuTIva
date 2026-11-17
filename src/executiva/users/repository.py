@@ -22,3 +22,10 @@ class UserRepository:
         self.db.commit()
         self.db.refresh(new_user)
         return new_user
+
+    def save(self, user: User) -> User:
+        """Persiste as alterações do utilizador e devolve o registo atualizado."""
+        self.db.add(user)
+        self.db.commit()
+        self.db.refresh(user)
+        return user

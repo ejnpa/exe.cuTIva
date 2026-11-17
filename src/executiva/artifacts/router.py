@@ -59,6 +59,8 @@ async def save_artifact(
                 request.variant,
                 text_to_read
             )
+        # Esta associação é feita ao utilizador autenticado, não ao autor
+        # do apontamento que serviu de origem ao artefacto.
         artifacts.cache.pin(current_user.id, cache_key)
     except ValueError as exc:
         raise HTTPException( status_code= 404, detail=str(exc)) from exc

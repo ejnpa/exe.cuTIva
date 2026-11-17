@@ -5,6 +5,7 @@
   <title>Entrar — exe.cuTIva</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script src="../js/theme.js"></script>
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body class="app-page auth-page">
@@ -23,13 +24,11 @@
   </section></main>
 
 
-
   <script src="../js/config.js"></script>
+  <script src="../js/theme.js"></script>
   <script src="../js/components.js"></script>
   <script src="../js/language.js"></script>
-  <script src="../js/UI.js"></script>
-  <script src="../js/auth.js"></script>
-  <script src="../js/cascade.js"></script>
+  <script src="../js/readingOptions.js"></script>
   
   <script>
       const loginForm = document.getElementById('form-login');
@@ -52,9 +51,9 @@
         const response = await fetch(`${API_BASE_URL}/auth/login`, { method: 'POST', body: formData, credentials: 'include' });
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || 'Email ou palavra-passe incorretos.');
-        localStorage.setItem('user', data.email);
+        localStorage.setItem('user', data.username);
         window.location.href = 'index.html';
-      } catch (error) {
+      }catch (error) {
           showAlerts(error.message, 'erro');
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalText;

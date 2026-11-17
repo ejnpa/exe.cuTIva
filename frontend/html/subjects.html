@@ -5,11 +5,10 @@
   <title>Explorar materiais — exe.cuTIva</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/theme.js"></script>
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body class="app-page resource-page">
-
-
   <main>
     <section class="page-hero">
         <p class="app-eyebrow" data-i18n="subjects-eyebrow">Biblioteca académica</p>
@@ -30,83 +29,153 @@
 
   <script src="../js/config.js"></script>
   <script src="../js/components.js"></script>
+  <script src="../js/readingOptions.js"></script>
   <script src="../js/language.js"></script>
   <script src="../js/services/notesService.js"></script>
   <script src="../js/UI.js"></script>
   <script src="../js/auth.js"></script>
+  <script src="../js/documentViewer.js"></script>
   
   <script>
     const grid = document.getElementById('resource-grid');
     const query = document.getElementById('resource-query');
     const count = document.getElementById('resource-count');
     let notes = [];
-    const escapeHtml = value => String(value || '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
-    
+
+    /**
+     * * Apresenta os materiais que correspondem à pesquisa.
+     * */
     function renderNotes() {
       const term = query.value.trim().toLowerCase();
-      const filtered = notes.filter(note => [note.title, note.subject, note.course, note.school].join(' ').toLowerCase().includes(term));
-      count.textContent = filtered.length ? `${filtered.length}` : '';
+      const filtered = notes.filter(note => {
+          const searchableText = [
+              note.title,
+              note.subject,
+              note.course,
+              note.school
+          ].join(' ').toLowerCase();
+          return searchableText.includes(term);
+          });
 
-      const txtVazia = window.AppLanguage ? window.AppLanguage.get('pesquisa-vazia'):'Não foram encontrados materiais';
-      const txtSugestao = window.AppLanguage ? window.AppLanguage.get('pesquisa-sugestao'):'Tenta outra pesquisa ou partilha o primeiro apontamento.';
-      const txtUpload = window.AppLanguage ? window.AppLanguage.get('upload-titulo'):'Partilhar apontamento.';
-      const labelVerMaterial = window.AppLanguage ? window.AppLanguage.get('btn-ver-ficheiro'):'Ver material';
-      const labelIniciarSessao = window.AppLanguage ? window.AppLanguage.get('btn-iniciar-sessao'):'Iniciar sessão';
+      count.textContent = filtered.length ? String(filtered.length) : '';
+      const escape = window.escapedHtml;
+      // Reutiliza a função global definida em auth.js.
+      const isAuthenticated = Boolean(getCurrentUser());
 
-      if (filtered.length > 0) {
+
+      const emptyMessage = window.AppLanguage ? window.AppLanguage.get('pesquisa-vazia'):'Não foram encontrados materiais';
+      const emptySuggestion = window.AppLanguage ? window.AppLanguage.get('pesquisa-sugestao'):'Tenta outra pesquisa ou partilha o primeiro apontamento.';
+      const uploadLabel = window.AppLanguage ? window.AppLanguage.get('upload-titulo'):'Partilhar apontamento.';
+      const viewLabel = window.AppLanguage ? window.AppLanguage.get('btn-ver-ficheiro'):'Ver material';
+
+      if (filtered.length === 0) {
+          const message = notes.length > 0
+              ? emptyMessage
+              : 'Ainda não existem materiais partilhados.';
+          const emptyAction = notes.length === 0
+              ? isAuthenticated
+                  ? `<a href="upload.html">${escape(uploadLabel)}</a>`
+                  : '<a href="login.html">Iniciar sessão</a>'
+              : '';
+
+          grid.innerHTML = `
+                <div class="empty-state">
+                    <b>${escape(message)}</b>
+                    <p>${escape(emptySuggestion)}</p>
+                    ${emptyAction}
+                </div>
+           `;
+          return;
+        }
+
         grid.innerHTML = filtered.map(note => {
-            const isAuthenticated = Boolean(localStorage.getItem('user'));
-            const materialUrl = isAuthenticated ? note.file_url : 'login.html';
-            const materialLabel = isAuthenticated ? labelVerMaterial : labelIniciarSessao;
-            const likeCount = note.likes || 0;
-            const isLikedClass = note.liked_by_user ? 'is-liked' : '';
-            return `
-            <article class="resource-card">
-                <div class="resource-file">
-                    <span>PDF</span><b>${escapeHtml(note.subject || 'Apontamento')}</b>
-                </div>
-                <div class="resource-info">
-                    <p class="resource-meta">${escapeHtml(note.course || 'Material de estudo')}</p>
-                    <h2>${escapeHtml(note.title)}</h2>
-                    <p>${escapeHtml(note.school)}${note.year ? ` — ${escapeHtml(note.year)}º ano` : ''}</p>
+            const noteId = window.escapedHtml(note.id);
+            const title = window.escapedHtml(note.title);
+            const subject = window.escapedHtml(note.subject || 'Apontamento');
+            const course = window.escapedHtml(note.course || 'Material de estudo');
+            const school = window.escapedHtml(note.school || 'Escola');
+            const year = note.year ? ` — ${window.escapedHtml(note.year)}º ano` : '';
+            const likes = Number(note.likes) || 0;
 
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 13px; border-top: 1px solid #e7e5df;">
-                        <!-- O onclick agora chama a função global com os parâmetros certos -->
-                        <button type="button" class="btn-like ${isLikedClass}" onclick="if(window.toggleLike) window.toggleLike(this, '${note.id}')">
-                            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-                            <span class="like-count">${likeCount}</span>
-                        </button>
+            const likeAction = isAuthenticated
+                ? `
+        <button
+          type="button"
+          class="btn-like ${note.liked_by_user ? 'is-liked' : ''}"
+          data-note-id="${noteId}"
+          aria-pressed="${Boolean(note.liked_by_user)}"
+          aria-label="Gostos: ${likes}"
+          onclick="if (window.toggleLike) window.toggleLike(this, this.dataset.noteId)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span class="like-count">${likes}</span>
+        </button>
+      `
+      : `
+        <a href="login.html" aria-label="Inicia sessão para gostar deste material">
+          Iniciar sessão para gostar
+        </a>
+      `;
 
-                        <a href="${escapeHtml(materialUrl)}" target="_blank" rel="noopener" style="margin-top:0; padding-top:0; border:none;">
-                            <span>${materialLabel}</span> <span>→</span>
-                        </a>
-                    </div>
-                </div>
-            </article>`;
-        }).join('');
-    }else{
-        grid.innerHTML = `
-            <div class="empty-state">
-                <b>${txtVazia}</b>
-                <p>${txtSugestao}</p>
-                <a href="upload.html"><span>${txtUpload}</span> →</a>
-            </div>`;
-    }
-  }
+            return  `
+      <article class="resource-card">
+        <div class="resource-file">
+          <span>PDF</span>
+          <b>${subject}</b>
+        </div>
 
-  document.addEventListener('DOMContentLoaded', async () => {
-    query.value = new URLSearchParams(location.search).get('q') || '';
-    query.addEventListener('input', renderNotes);
-    try {
-        const response = await fetch(`${API_BASE_URL}/notes/`);
-        if (!response.ok) throw new Error();
-        notes = await response.json();
-        renderNotes();
-    } catch {
-        const erroTxt = window.AppLanguage ? window.AppLanguage.get('subjects-loading-error') : 'Não foi possível carregar os materiais.';
-        grid.innerHTML = `<p class="loading-state error-state">${erroTxt}</p>`;
-    }
-  });
+        <div class="resource-info">
+          <p class="resource-meta">${course}</p>
+          <h2>${title}</h2>
+          <p>${school}${year}</p>
+
+          <div class="resource-card__actions">
+            ${likeAction}
+
+            <button
+              class="document-modal-trigger"
+              type="button"
+              data-document-id="${noteId}"
+              data-document-title="${title}"
+            >
+              ${escape(viewLabel)}
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            query.value = new URLSearchParams(window.location.search).get('q') || '';
+
+            query.addEventListener('input', renderNotes);
+
+            try{
+                const response = await fetch(`${API_BASE_URL}/notes/`);
+                if (!response.ok){
+                    throw new Error(`A API respondeu com HTTP ${response.status}.`);
+                }
+
+                notes = await response.json()
+                renderNotes()
+            }catch (error){
+                console.error('Erro ao carregar os materiais:', error);
+                const errorMessage = window.AppLanguage
+                    ? window.AppLanguage.get('subjects-loading-error')
+                    : 'Não foi possível carregar os materiais.'
+
+                grid.innerHTML = `
+                    <p class="loading-state error-state">
+                        ${window.escapedHtml(errorMessage)}
+                    </p>
+                `;
+            }
+        });
 </script>
 </body>
 </html>

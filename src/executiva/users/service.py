@@ -37,3 +37,30 @@ class UserService:
             return None
 
         return create_access_token(data={"sub": user.email})
+
+    def update_profile(
+        self,
+        user,
+        username: str | None,
+        current_password: str | None,
+        new_password: str | None,
+        avatar_data: str | None,
+    ):
+        """Atualiza nome, palavra-passe e/ou avatar após validar a palavra-passe atual quando necessário."""
+        if username is not None:
+            cleaned_username = username.strip()
+            if not cleaned_username:
+                raise ValueError("O nome não pode ficar vazio.")
+            user.username = cleaned_username
+
+        if new_password:
+            if not current_password or not verify_password(current_password, user.password):
+                raise ValueError("A palavra-passe atual está incorreta.")
+            if len(new_password) < 8:
+                raise ValueError("A nova palavra-passe deve ter pelo menos 8 caracteres.")
+            user.password = get_password_hash(new_password)
+
+        if avatar_data is not None:
+            user.avatar_data = avatar_data
+
+        return self.repo.save(user)

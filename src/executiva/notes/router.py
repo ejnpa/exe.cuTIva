@@ -26,9 +26,7 @@ from executiva.users.models import User
 router = APIRouter(prefix="/api/notes", tags=['Notes'] )
 
 def _require_note_exists(note) -> None:
-    """Confirma que o apontamento existe e pertence ao utilizador autenticado.
-     Interrompe com HTTP 404 ou HTTP 403, respetivamente, se a condição não se verificar.
-    """
+    """Interrompe com HTTP 404 se o apontamento não existir."""
     if note is None:
         raise HTTPException(
             status_code=404,
@@ -94,7 +92,6 @@ def get_note_details(
         "course": note.course,
         "year": note.year,
         "subject": note.subject,
-        "author": note.author,
         "file_url": f"/api/notes/{note.id}/view",
         "thumbnail_url": (
             f"/api/notes/{note.id}/thumbnail"
@@ -126,7 +123,6 @@ def read_note(
 def view_note_file(
         note_id: str,
         service: NoteService = Depends(get_notes_service),
-        _current_user: User = Depends(get_current_user),
 ):
     """Verifica a propriedade do apontamento, descarrega o ficheiro original e devolve-o inline com o tipo MIME correspondente a PDF ou DOCX.
     """
@@ -154,7 +150,6 @@ def view_note_file(
 def view_note_thumbnail(
         note_id: str,
         service: NoteService = Depends(get_notes_service),
-        _current_user: User = Depends(get_current_user),
 ):
     """Verifica a propriedade do apontamento e devolve a miniatura PNG através da API, sem tornar público o URL do blob.
     """

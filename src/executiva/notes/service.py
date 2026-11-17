@@ -124,7 +124,6 @@ class NoteService:
             "id": note.id,
             "title": note.title,
             "subject": note.subject,
-            "author": note.author,
             "file_url": f"/api/notes/{note.id}/view",
             "thumbnail_url":( f"/api/notes/{note.id}/thumbnail"
                              if note.thumbnail_url

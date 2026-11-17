@@ -10,7 +10,6 @@ class NotePublic(BaseModel):
     course: str
     year: str
     subject: str
-    author: str
     file_url: str
     thumbnail_url: str | None = None
     likes: int = 0

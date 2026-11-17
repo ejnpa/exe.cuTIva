@@ -22,62 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. SELETOR DE IDIOMAS
-    const toggle = document.getElementById('language-toggle');
-    const picker = document.querySelector('.language-picker');
-    const label = document.getElementById('selected-language');
-        
-    if (toggle && picker && label) {
-        
-        const selectLanguage = (option) => {
-            const lang = option.dataset.language;
-            document.documentElement.lang = lang;
-            label.textContent = option.dataset.label;
-            
-            document.querySelectorAll('.language-option').forEach(item => 
-                item.classList.toggle('is-selected', item === option)
-            ); 
-            
-            
-            if (window.AppLanguage) {
-                window.AppLanguage.setLanguage(lang);
-            } else {
-                console.error("ERRO: window.AppLanguage não existe!");
-            }
-        };
-
-        const savedLanguage = localStorage.getItem('preferred_language') || 'pt-PT';
-        const savedOption = document.querySelector(`.language-option[data-language="${savedLanguage}"]`);
-        
-    
-        try {
-            if (savedOption) selectLanguage(savedOption);
-        } catch (e) {
-            console.error("Erro a arrancar o idioma:", e);
-        }
-
-        toggle.addEventListener('click', () => {
-            const isOpen = picker.classList.toggle('is-open');    
-            toggle.setAttribute('aria-expanded', isOpen);    
-        });
-                   
-        document.querySelectorAll('.language-option').forEach(option => {
-            option.addEventListener('click', () => {
-                selectLanguage(option);
-                picker.classList.remove('is-open');
-                toggle.setAttribute('aria-expanded', 'false');
-            });
-        });    
-
-        document.addEventListener('click', event => {
-            if (!picker.contains(event.target)) {
-                 picker.classList.remove('is-open'); 
-                 toggle.setAttribute('aria-expanded', 'false');
-            }
-        });
-    }
-
-
 // 3. ALERTAS GLOBAIS
 window.showAlerts = function(message, type = 'sucesso') {
     let container = document.getElementById('container-alertas-global');

@@ -111,5 +111,17 @@
     "modal-audio-label": "TTS Audio:",
     "modal-ia-processando": "🧠 Processing with Artificial Intelligence...",
     "modal-ia-descricao": "Reading, summarizing, and structuring the document for ADHD.<br>This may take about 1 minute.",
-    "modal-audio-speed": "Reproduction Speed"
+    "modal-audio-speed": "Reproduction Speed",
+    "reading-title": "Accessibility and reading",
+    "reading-description": "Customize how text is displayed across the platform.",
+    "reading-size": "Text size",
+    "reading-spacing": "Spacing",
+    "reading-normal": "Normal",
+    "reading-large": "Large",
+    "reading-wide": "Wide",
+    "reading-align-left": "Align text left",
+    "theme-dark-mode": "Dark mode",
+    "reading-font": "Text font",
+    "reading-font-default": "Default",
+    "reading-font-open": "OpenDyslexic"
 }

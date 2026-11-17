@@ -111,5 +111,17 @@
     "modal-audio-label": "Áudio TTS:",
     "modal-ia-processando": "🧠 A processar com Inteligência Artificial...",
     "modal-ia-descricao": "A ler, resumir e a estruturar o documento para PHDA.<br>Isto pode demorar cerca de 1 minuto.",
-    "modal-audio-speed": "Velocidade de Reprodução"
+    "modal-audio-speed": "Velocidade de Reprodução",
+    "reading-title": "Acessibilidade e leitura",
+    "reading-description": "Personaliza a apresentação do texto nas páginas da plataforma.",
+    "reading-size": "Tamanho do texto",
+    "reading-spacing": "Espaçamento",
+    "reading-normal": "Normal",
+    "reading-large": "Grande",
+    "reading-wide": "Amplo",
+    "reading-align-left": "Alinhar texto à esquerda",
+    "theme-dark-mode": "Modo escuro",
+    "reading-font": "Fonte do texto",
+    "reading-font-default": "Predefinida",
+    "reading-font-open": "OpenDyslexic"
 }
