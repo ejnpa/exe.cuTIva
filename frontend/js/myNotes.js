@@ -2,6 +2,11 @@ const myNotesState = {
     notes: []
 };
 
+// Mantém a proteção de navegação que existia no HTML, sem JavaScript inline.
+if (!localStorage.getItem('user')) {
+    window.location.replace('/html/login.html');
+}
+
 /**
  * Inicia os eventos da página e carrega os apontamentos do utilizador.
  */

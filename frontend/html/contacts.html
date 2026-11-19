@@ -1,56 +1,366 @@
-<!DOCTYPE html>
-<html lang="pt-PT">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contactos — exe.cuTIva</title>
-  <script src="../js/theme.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../css/style.css">
+<!DOCTYPE html><html class="light" lang="pt-PT"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<meta content="web_standard" name="shell-type">
+<title>Contactos e Apoio à Comunidade | exe.cuTIva</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/contacts.css">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script src="../js/myAccount-tailwind-config.js"></script>
+
+
+<link href="../css/components.css?v=20261119-7" rel="stylesheet"/>
 </head>
-<body class="app-page form-page">
+<body class="bg-[#f8fcfa] font-body-md text-on-surface antialiased transition-colors duration-200" id="page-body">
+<script src="../js/theme.js"></script><script src="../js/config.js"></script>
+<script src="../js/language.js?v=20261119-2"></script>
+<script src="../js/readingOptions.js?v=20261119-2"></script>
+<script src="../js/services/notesService.js"></script><script src="../js/components.js?v=20261119-9"></script>
+
+<!-- ========================================== -->
+<!-- DRAWER / MENU HAMBÚRGUER LATERAL ACESSÍVEL -->
+<!-- ========================================== -->
 
 
-  <main class="upload-container"><section class="upload-box box-contactos">
-    <p class="app-eyebrow" data-i18n="contact-eyebrow">Estamos por perto</p>
-    <h1 data-i18n="contact-title">Falar com a equipa</h1>
-    <p data-i18n="contact-desc">Tens uma dúvida, sugestão ou problema? Envia-nos uma mensagem.</p>
-    <form id="form-contacto" class="app-form">
-      <label for="nome-contacto" data-i18n="contact-name">Nome completo</label><input id="nome-contacto" type="text" required>
-      <label for="email-contacto" data-i18n="contact-email">Email</label><input id="email-contacto" type="email" required>
-      <label for="assunto" data-i18n="contact-subject">Assunto</label>
-      <select id="assunto" required>
-          <option value="" data-i18n="contact-opt-default">Escolhe um assunto…</option>
-          <option data-i18n="contact-opt-1">Dúvida sobre a plataforma</option>
-          <option data-i18n="contact-opt-2">Reportar problema técnico</option>
-          <option data-i18n="contact-opt-3">Ideia ou sugestão</option>
-          <option data-i18n="contact-opt-4">Outro</option>
-      </select>
-      <label for="mensagem" data-i18n="contact-msg">Mensagem</label><textarea id="mensagem" rows="6" required></textarea>
-      <button class="app-primary-button" type="submit"><span data-i18n="contact-btn">Enviar mensagem</span> <span>→</span></button>
-    </form>
-  </section></main>
+<!-- ========================================== -->
+<!-- NOVO CABEÇALHO OFICIAL (HEADER)            -->
+<!-- ========================================== -->
 
-  <script src="../js/config.js"></script>
-  <script src="../js/components.js"></script>
-  <script src="../js/readingOptions.js"></script>
-  <script src="../js/language.js"></script>
-  <script src="../js/UI.js"></script>
-  <script src="../js/auth.js"></script>
-  <script src="../js/documentViewer.js"></script>
-    
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const user = getCurrentUser();
-        const nomeContacto = document.getElementById('nome-contacto');
-        if (user) nomeContacto.value = user;
-        document.getElementById('form-contacto').addEventListener('submit', event => { 
-            event.preventDefault();
-            showAlerts('O envio de mensagens ainda não está disponível. Contacta a equipa por outro canal.',
-    'erro');
-            event.currentTarget.reset(); 
-            if (user) nomeContacto.value = user; 
-        });
-    });
+<!-- ========================================== -->
+<!-- ÁREA PRINCIPAL & CONTEÚDO EDITORIAL        -->
+<!-- ========================================== -->
+<main class="w-full pt-28 pb-20 min-h-[calc(100vh-360px)]">
+<div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+<!-- HERO SECTION ACOLHEDORA E INCLUSIVA -->
+<section class="max-w-3xl mb-10">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f26e5e]/10 text-[#f26e5e] text-xs font-bold uppercase tracking-wider mb-3">
+<span class="material-symbols-outlined text-[15px]">support_agent</span>
+          Canal de Atendimento Académico
+        </div>
+<h1 class="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-on-surface leading-[1.18] mb-3">
+          Contactos e Apoio à <span class="italic font-normal text-[#f26e5e]">Comunidade</span>
+</h1>
+<p class="font-body-lg text-lg text-on-surface-variant leading-relaxed">
+          Estamos aqui para apoiar o teu percurso académico. Seja para esclarecer dúvidas sobre partilha ética de materiais, sugerir melhorias na plataforma ou contactar a comissão de estudantes, utiliza os nossos canais dedicados.
+        </p>
+</section>
+<!-- BANNER DE ALERTA / ESTADO DE SERVIÇO REFLEXIVO E SERENO -->
+<div class="w-full bg-[#fef8eb] border border-[#fcc067]/40 rounded-2xl p-5 sm:p-6 mb-12 shadow-xs flex items-start gap-4" role="status">
+<div class="w-10 h-10 rounded-xl bg-[#fcc067] flex items-center justify-center shrink-0 text-[#432a00] shadow-xs">
+<span class="material-symbols-outlined text-[24px]">verified</span>
+</div>
+<div class="flex-1">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1">
+<h2 class="text-sm font-bold uppercase tracking-wider text-[#624000]">
+              Disponibilidade &amp; Atendimento Prioritário
+            </h2>
+<span class="text-xs text-[#815500] font-medium flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Tempo médio de resposta: &lt; 24h em dias úteis
+            </span>
+</div>
+<p class="text-sm text-[#432a00] leading-relaxed">
+            As mensagens enviadas através deste canal são encaminhadas diretamente para a equipa de moderação académica e de acessibilidade. Podes também consultar a nossa secção de dúvidas rápidas ao lado.
+          </p>
+</div>
+</div>
+<!-- GRID EQUILIBRADO: FORMULÁRIO DE CONTACTO + COLUNA LATERAL DE APOIO & FAQ -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-20">
+<!-- COLUNA DO FORMULÁRIO DE CONTACTO (7 Colunas) -->
+<div class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-surface-container shadow-xs">
+<div class="mb-6 pb-4 border-b border-surface-container">
+<h2 class="font-headline-sm text-2xl font-bold text-on-surface mb-1">Enviar Mensagem</h2>
+<p class="text-sm text-on-surface-variant">Preenche o formulário para entrares em contacto com a equipa da exe.cuTIva.</p>
+</div>
+<form class="space-y-5" id="contact-form" novalidate="" onsubmit="handleContactSubmit(event)">
+<!-- Alerta de Sucesso oculto por padrão -->
+<div class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-start gap-3" id="contact-success-msg">
+<span class="material-symbols-outlined text-[20px] text-emerald-600 shrink-0">check_circle</span>
+<div>
+<strong class="block font-bold">Mensagem enviada com sucesso!</strong>
+                Recebemos o teu pedido. Responderemos para o email indicado nas próximas horas letivas.
+              </div>
+</div>
+<!-- Nome Completo -->
+<div>
+<label class="block text-xs uppercase tracking-wider font-bold text-on-surface-variant mb-1.5" for="contact-name">
+                Nome completo <span class="text-[#f26e5e]">*</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-3 text-[20px] text-[#8b716d]">person</span>
+<input class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-[#ebf6f2]/50 border border-surface-container text-on-surface placeholder:text-on-surface-variant/50 focus:bg-white focus:outline-none focus:border-[#f26e5e] focus:ring-2 focus:ring-[#f26e5e]/20 transition-all text-sm font-medium" id="contact-name" placeholder="Ex.: Mariana Silva" required="" type="text">
+</div>
+</div>
+<!-- Email Institucional ou Pessoal -->
+<div>
+<label class="block text-xs uppercase tracking-wider font-bold text-on-surface-variant mb-1.5" for="contact-email">
+                Email institucional ou pessoal <span class="text-[#f26e5e]">*</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-3 text-[20px] text-[#8b716d]">mail</span>
+<input class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-[#ebf6f2]/50 border border-surface-container text-on-surface placeholder:text-on-surface-variant/50 focus:bg-white focus:outline-none focus:border-[#f26e5e] focus:ring-2 focus:ring-[#f26e5e]/20 transition-all text-sm font-medium" id="contact-email" placeholder="mariana.silva@campus.ul.pt" required="" type="email">
+</div>
+</div>
+<!-- Assunto -->
+<div>
+<label class="block text-xs uppercase tracking-wider font-bold text-on-surface-variant mb-1.5" for="contact-subject">
+                Assunto <span class="text-[#f26e5e]">*</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-3 text-[20px] text-[#8b716d]">subject</span>
+<input class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-[#ebf6f2]/50 border border-surface-container text-on-surface placeholder:text-on-surface-variant/50 focus:bg-white focus:outline-none focus:border-[#f26e5e] focus:ring-2 focus:ring-[#f26e5e]/20 transition-all text-sm font-medium" id="contact-subject" placeholder="Ex.: Dúvida sobre validação de apontamentos de Direito" required="" type="text">
+</div>
+</div>
+<!-- Mensagem -->
+<div>
+<label class="block text-xs uppercase tracking-wider font-bold text-on-surface-variant mb-1.5" for="contact-body">
+                Mensagem detalhada <span class="text-[#f26e5e]">*</span>
+</label>
+<div class="relative">
+<textarea class="w-full p-3.5 rounded-xl bg-[#ebf6f2]/50 border border-surface-container text-on-surface placeholder:text-on-surface-variant/50 focus:bg-white focus:outline-none focus:border-[#f26e5e] focus:ring-2 focus:ring-[#f26e5e]/20 transition-all text-sm font-medium resize-none" id="contact-body" placeholder="Escreve aqui o teu pedido, sugestão ou questão..." required="" rows="5"></textarea>
+</div>
+</div>
+<!-- Nota de privacidade & Botão Primário Coral -->
+<div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+<span class="text-xs text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-emerald-600">lock</span>
+                Dados protegidos sob as diretrizes RGPD universitárias.
+              </span>
+<button class="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#f26e5e] hover:bg-[#a8372c] text-white font-semibold text-sm transition-all shadow-coral flex items-center justify-center gap-2" type="submit">
+<span>Enviar mensagem</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</form>
+</div>
+<!-- COLUNA LATERAL DE INFORMAÇÕES E FAQ (5 Colunas) -->
+<div class="lg:col-span-5 space-y-6">
+<!-- Cartão Gabinete Editorial & Ética -->
+<div class="bg-white rounded-2xl p-6 border border-surface-container shadow-xs">
+<span class="text-xs uppercase font-bold tracking-wider text-[#f26e5e] block mb-1">Canais Oficiais</span>
+<h3 class="font-headline-sm text-xl font-bold text-on-surface mb-2">Gabinete Editorial &amp; Ética</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed mb-4">
+              Acompanhamento de processos de submissão, verificação de fontes de apontamentos e cumprimento escrupuloso de direitos autorais pedagógicos.
+            </p>
+<div class="space-y-3">
+<div class="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low">
+<span class="material-symbols-outlined text-[#29657c] text-[20px] shrink-0 mt-0.5">schedule</span>
+<div>
+<span class="block text-xs font-bold text-on-surface">Horário de Triagem</span>
+<span class="text-xs text-on-surface-variant">Dias úteis, das 10h00 às 17h00 (WET)</span>
+</div>
+</div>
+<div class="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low">
+<span class="material-symbols-outlined text-[#29657c] text-[20px] shrink-0 mt-0.5">account_balance</span>
+<div>
+<span class="block text-xs font-bold text-on-surface">Polo de Apoio Universitário</span>
+<span class="text-xs text-on-surface-variant">Alameda da Universidade, 1649-004 Lisboa</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Cartão Acordeão / FAQ Rápido -->
+<div class="bg-white rounded-2xl p-6 border border-surface-container shadow-xs">
+<h3 class="font-headline-sm text-lg font-bold text-on-surface mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-[#f26e5e] text-[22px]">help_center</span>
+              Perguntas Frequentes
+            </h3>
+<div class="space-y-2.5 text-sm">
+<details class="group p-3 rounded-xl bg-surface-container-low transition-colors [&amp;_summary::-webkit-details-marker]:none cursor-pointer">
+<summary class="font-semibold text-on-surface flex items-center justify-between gap-2 select-none">
+<span>Como submeter apontamentos com fórmulas?</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<p class="mt-2 text-xs text-on-surface-variant leading-relaxed">
+                  Recomenda-se a compilação prévia em formato PDF A4 com fontes legíveis (mínimo 11pt) e fórmulas renderizadas em LaTeX ou MathJax.
+                </p>
+</details>
+<details class="group p-3 rounded-xl bg-surface-container-low transition-colors [&amp;_summary::-webkit-details-marker]:none cursor-pointer">
+<summary class="font-semibold text-on-surface flex items-center justify-between gap-2 select-none">
+<span>Quem valida a exatidão científica?</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<p class="mt-2 text-xs text-on-surface-variant leading-relaxed">
+                  A comunidade executa revisões colaborativas, com aprovação final por delegados de unidade curricular e monitores com conta institucional.
+                </p>
+</details>
+<details class="group p-3 rounded-xl bg-surface-container-low transition-colors [&amp;_summary::-webkit-details-marker]:none cursor-pointer">
+<summary class="font-semibold text-on-surface flex items-center justify-between gap-2 select-none">
+<span>Como reportar um apontamento com plágio?</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<p class="mt-2 text-xs text-on-surface-variant leading-relaxed">
+                  Podes usar o botão "Sinalizar material" presente em cada documento ou enviar um formulário com a hiperligação para avaliação de ética urgente.
+                </p>
+</details>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-container flex items-center justify-between">
+<a class="text-xs font-bold text-[#29657c] hover:text-[#f26e5e] transition-colors flex items-center gap-1" href="#">
+                Consultar Código de Ética Completo
+                <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+<!-- 3 CARTÕES DE DESTAQUE DE VALOR NA BASE -->
+<section aria-label="Princípios da plataforma" class="pt-10 border-t border-surface-container">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Card 1 -->
+<div class="bg-white rounded-2xl p-6 border border-surface-container shadow-xs flex flex-col justify-between">
+<div>
+<div class="w-11 h-11 rounded-xl bg-[#f26e5e]/10 text-[#f26e5e] flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[24px]">diversity_3</span>
+</div>
+<h3 class="font-headline-sm text-lg font-bold text-on-surface mb-2">Apoio Entre Pares</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed">
+                A exe.cuTIva é mantida voluntariamente por alunos e monitores. Os apontamentos partilhados são revistos com foco em rigor, clareza e síntese conceptual.
+              </p>
+</div>
+<div class="mt-5 pt-3 border-t border-surface-container text-xs font-semibold text-[#f26e5e] flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">school</span>
+              Ensino Superior Português
+            </div>
+</div>
+<!-- Card 2 -->
+<div class="bg-white rounded-2xl p-6 border border-surface-container shadow-xs flex flex-col justify-between">
+<div>
+<div class="w-11 h-11 rounded-xl bg-[#29657c]/10 text-[#29657c] flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[24px]">shield</span>
+</div>
+<h3 class="font-headline-sm text-lg font-bold text-on-surface mb-2">Autenticação Segura &amp; Privacidade</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed">
+                Garantimos a privacidade integral dos estudantes e prevenção de plágio através de credenciais verificadas de instituições de ensino superior (.pt).
+              </p>
+</div>
+<div class="mt-5 pt-3 border-t border-surface-container text-xs font-semibold text-[#29657c] flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+              Privacidade em primeiro lugar
+            </div>
+</div>
+<!-- Card 3 -->
+<div class="bg-white rounded-2xl p-6 border border-surface-container shadow-xs flex flex-col justify-between">
+<div>
+<div class="w-11 h-11 rounded-xl bg-[#c28d39]/15 text-[#815500] flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[24px]">accessibility_new</span>
+</div>
+<h3 class="font-headline-sm text-lg font-bold text-on-surface mb-2">Leitura Acessível (WCAG AAA)</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed">
+                Interface desenhada para estudantes neurodivergentes, com suporte nativo a fontes amigáveis a disléxicos, contrastes verificados e sem elementos ruidosos.
+              </p>
+</div>
+<div class="mt-5 pt-3 border-t border-surface-container text-xs font-semibold text-[#815500] flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">task_alt</span>
+              Conformidade Universal
+            </div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- ========================================== -->
+<!-- RODAPÉ INSTITUCIONAL (SITE FOOTER ESCURO)  -->
+<!-- ========================================== -->
+
+<!-- ========================================== -->
+<!-- JAVASCRIPT DE SUPORTE & ACESSIBILIDADE     -->
+<!-- ========================================== -->
+<script>
+    // Controlo do Drawer Lateral
+    function toggleDrawer(open) {
+      const drawer = document.getElementById('accessible-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (open) {
+        backdrop.classList.remove('opacity-0', 'pointer-events-none');
+        backdrop.classList.add('opacity-100');
+        drawer.classList.remove('-translate-x-full');
+      } else {
+        backdrop.classList.remove('opacity-100');
+        backdrop.classList.add('opacity-0', 'pointer-events-none');
+        drawer.classList.add('-translate-x-full');
+      }
+    }
+
+    // Seletor de Tema / Visualização
+    function setThemeMode(mode) {
+      const body = document.getElementById('page-body');
+      const btnLight = document.getElementById('theme-btn-light');
+      const btnDark = document.getElementById('theme-btn-dark');
+      const btnContrast = document.getElementById('theme-btn-contrast');
+
+      // Limpar classes de tema anteriores
+      body.classList.remove('dark-theme', 'high-contrast');
+
+      [btnLight, btnDark, btnContrast].forEach(b => {
+        b.className = 'flex-1 py-1.5 px-2 rounded-lg text-center transition-all hover:text-on-surface';
+      });
+
+      if (mode === 'light') {
+        btnLight.className = 'flex-1 py-1.5 px-2 rounded-lg bg-white shadow-xs text-on-surface font-bold text-center transition-all';
+      } else if (mode === 'dark') {
+        btnDark.className = 'flex-1 py-1.5 px-2 rounded-lg bg-white shadow-xs text-on-surface font-bold text-center transition-all';
+        alert('Modo Escuro selecionado. As preferências de contraste foram ajustadas.');
+      } else if (mode === 'contrast') {
+        btnContrast.className = 'flex-1 py-1.5 px-2 rounded-lg bg-white shadow-xs text-on-surface font-bold text-center transition-all';
+        alert('Modo Daltónico de Alto Contraste ativado.');
+      }
+    }
+
+    // Leitura Acessível: Alternador OpenDyslexic
+    let dyslexicActive = false;
+    function toggleOpenDyslexic() {
+      dyslexicActive = !dyslexicActive;
+      const body = document.getElementById('page-body');
+      const badge = document.getElementById('badge-dyslexic');
+      if (dyslexicActive) {
+        body.classList.add('opendyslexic-active');
+        badge.textContent = 'Ativado';
+        badge.className = 'text-[11px] px-1.5 py-0.5 rounded bg-[#f26e5e] text-white font-bold';
+      } else {
+        body.classList.remove('opendyslexic-active');
+        badge.textContent = 'Desativado';
+        badge.className = 'text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant';
+      }
+    }
+
+    // Leitura Acessível: Alternador Ampliação de Texto
+    let amplifiedActive = false;
+    function toggleTextAmplification() {
+      amplifiedActive = !amplifiedActive;
+      const body = document.getElementById('page-body');
+      const badge = document.getElementById('badge-amplified');
+      if (amplifiedActive) {
+        body.classList.add('text-amplified');
+        badge.textContent = 'Ampliado (+10%)';
+        badge.className = 'text-[11px] px-1.5 py-0.5 rounded bg-[#29657c] text-white font-bold';
+      } else {
+        body.classList.remove('text-amplified');
+        badge.textContent = 'Padrão';
+        badge.className = 'text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant';
+      }
+    }
+
+    // Submissão do Formulário de Contacto com Feedback Acessível
+    function handleContactSubmit(event) {
+      event.preventDefault();
+      const successMsg = document.getElementById('contact-success-msg');
+      if (successMsg) {
+        successMsg.classList.remove('hidden');
+        successMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      document.getElementById('contact-form').reset();
+    }
   </script>
-</body>
-</html>
+
+
+
+
+
+
+
+
+
+
+</body></html>

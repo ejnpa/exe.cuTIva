@@ -224,7 +224,12 @@ def adapt_note(
 ):
     """Extrai o texto do ficheiro e envia para a IA formatar."""
     _require_note_exists(service.get_note_by_id(note_id))
-    note_data = service.read_note_content(note_id)
+    read_text = getattr(
+        service,
+        "read_note_content_without_ocr",
+        service.read_note_content,
+    )
+    note_data = read_text(note_id)
 
     if note_data is None or not note_data['content']:
         raise HTTPException(
@@ -232,10 +237,16 @@ def adapt_note(
             detail="Não foi possível extrair texto do apontamento."
         )
 
-    summary, _ = artifacts.get_or_create_summary(
-        note_id,
-        note_data['content']
-    )
+    try:
+        summary, _ = artifacts.get_or_create_summary(
+            note_id,
+            note_data['content']
+        )
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=str(exc),
+        ) from exc
 
     pdf_bytes = create_acessability_pdf(note_data["title"], summary)
 
@@ -253,7 +264,14 @@ async def get_note_audio(
     """Verifica a propriedade e gera ou reutiliza áudio do texto original ou do resumo adaptado, consoante o parâmetro type.
     """
     _require_note_exists(service.get_note_by_id(note_id))
-    note_data = service.read_note_content(note_id)
+    read_text = service.read_note_content
+    if audio_type == "adapted":
+        read_text = getattr(
+            service,
+            "read_note_content_without_ocr",
+            service.read_note_content,
+        )
+    note_data = read_text(note_id)
     if note_data is None or not note_data['content']:
         raise HTTPException(
             status_code=404,

@@ -1,0 +1,29 @@
+html,body{margin:0;min-height:100%;}
+*,*::before,*::after{box-sizing:border-box;}
+body.upload-page{min-height:100vh;display:flex;flex-direction:column;background:var(--chrome-app-paper);color:var(--chrome-app-ink);font-family:'DM Sans',Arial,sans-serif;}
+.upload-skip-link{position:absolute;top:8px;left:8px;z-index:1100;padding:10px 14px;transform:translateY(-150%);border-radius:8px;background:var(--chrome-app-surface);color:var(--chrome-app-ink);}
+.upload-skip-link:focus{transform:translateY(0);}
+.upload-main{width:100%;flex:1;display:grid;place-items:center;padding:48px 20px;background:linear-gradient(145deg,var(--chrome-app-paper),var(--chrome-app-surface-alt));}
+.upload-panel{width:min(100%,640px);padding:clamp(24px,5vw,44px);border:1px solid var(--chrome-app-line);border-radius:20px;background:var(--chrome-app-surface);box-shadow:0 14px 36px rgba(23,33,31,.08);}
+.upload-eyebrow{margin:0 0 10px;color:var(--chrome-app-coral);font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;}
+.upload-panel h1{margin:0;color:var(--chrome-app-ink);font:600 clamp(2rem,5vw,2.65rem)/1.15 'Playfair Display',Georgia,serif;letter-spacing:-.035em;}
+.upload-intro{margin:12px 0 28px;color:var(--chrome-app-muted);line-height:1.6;}
+.upload-form{display:grid;gap:18px;}
+.upload-field{display:grid;gap:7px;}
+.upload-field label{color:var(--chrome-app-ink);font-size:.92rem;font-weight:600;}
+.upload-field input,.upload-field select{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--chrome-app-line);border-radius:10px;background:var(--chrome-app-surface);color:var(--chrome-app-ink);font:inherit;}
+.upload-field input:focus-visible,.upload-field select:focus-visible,.upload-submit:focus-visible{outline:3px solid color-mix(in srgb,var(--chrome-app-coral) 45%,transparent);outline-offset:2px;}
+.upload-field select:disabled{background:var(--chrome-app-surface-alt);color:var(--chrome-app-muted);cursor:not-allowed;}
+.upload-file-field{padding:16px;border:1px dashed var(--chrome-app-line);border-radius:12px;background:var(--chrome-app-surface-alt);}
+.upload-file-field input{padding:8px 0;border:0;background:transparent;}
+.upload-message{margin:0;padding:12px 14px;border-radius:10px;background:var(--chrome-app-surface-alt);color:var(--chrome-app-ink);line-height:1.45;}
+.upload-message[data-state="error"]{border:1px solid #ba1a1a;color:#93000a;}
+.upload-message[data-state="success"]{border:1px solid #287a55;color:#145b3b;}
+.upload-submit{min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;border:0;border-radius:11px;background:var(--chrome-app-coral);color:#fff;font:600 1rem 'DM Sans',Arial,sans-serif;cursor:pointer;transition:background-color .18s ease,opacity .18s ease;}
+.upload-submit:hover{background:var(--chrome-app-coral-hover);}
+.upload-submit:disabled{opacity:.65;cursor:wait;}
+:root[data-theme="dark"] .upload-main{background:linear-gradient(145deg,#121817,#1b2321);}
+:root[data-theme="colorblind"] .upload-main{background:#fff;}
+:root[data-theme="colorblind"] .upload-panel{border-width:2px;border-color:#526360;}
+@media(max-width:480px){.upload-main{padding:24px 12px;}.upload-panel{border-radius:14px;}}
+@media(prefers-reduced-motion:reduce){.upload-submit{transition:none;}}

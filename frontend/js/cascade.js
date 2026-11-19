@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     window.dados_escola_global = {};
 
     try {
-        window.dados_escola_global = await structureService.getStructure();
+        window.dados_escola_global = await notesService.getStructure();
         Object.keys(window.dados_escola_global).forEach(escola => {
             const op = document.createElement('option');
             op.value = escola; 

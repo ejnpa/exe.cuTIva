@@ -1,64 +1,157 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Entrar — exe.cuTIva</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <script src="../js/theme.js"></script>
-  <link rel="stylesheet" href="../css/style.css">
+<html data-theme="light" lang="pt-PT"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Entrar — exe.cuTIva</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&amp;display=swap" rel="stylesheet"/>
+
+<link href="../css/login.css" rel="stylesheet"/><link href="../css/components.css?v=20261119-7" rel="stylesheet"/>
 </head>
 <body class="app-page auth-page">
+<script src="../js/theme.js"></script><script src="../js/config.js"></script>
+<script src="../js/language.js?v=20261119-2"></script>
+<script src="../js/readingOptions.js?v=20261119-2"></script>
+<script src="../js/services/notesService.js"></script><script src="../js/components.js?v=20261119-9"></script>
 
-  <main class="auth-main"><section class="auth-card">
-    <p class="app-eyebrow" data-i18n="login-eyebrow">Bem-vindo de volta</p>
-    <h1 data-i18n="login-title">Entra e continua<br>a aprender.</h1>
-    <p class="auth-intro" data-i18n="login-desc">Acede aos teus apontamentos e materiais de estudo.</p>
-    <p id="mensagem-erro" class="form-message" role="alert"></p>
-    <form id="form-login" class="app-form">
-      <label for="email" data-i18n="contact-email">Email</label><input id="email" type="email" autocomplete="email" placeholder="nome@exemplo.pt" required>
-      <label for="password" data-i18n="login-pass">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" data-i18n="login-pass-placeholder" placeholder="A tua palavra-passe" required>
-      <button class="app-primary-button" type="submit"><span data-i18n="btn-entrar">Entrar</span> <span>→</span></button>
-    </form>
-    <p class="auth-switch"><span data-i18n="login-no-account">Ainda não tens conta?</span> <a href="register.html" data-i18n="login-create-account">Cria a tua conta</a></p>
-  </section></main>
+<!-- Accessible Skip Link -->
+<a class="skip-to-content" href="#conteudo-login">Saltar para o formulário de início de sessão</a>
+<!-- Top Navigation Header -->
+
+<!-- Side Drawer Menu (With Theme Slider & Accessibility) -->
 
 
-  <script src="../js/config.js"></script>
-  <script src="../js/theme.js"></script>
-  <script src="../js/components.js"></script>
-  <script src="../js/language.js"></script>
-  <script src="../js/readingOptions.js"></script>
-  
-  <script>
-      const loginForm = document.getElementById('form-login');
-      const emailInput = document.getElementById('email');
-      const passwordInput = document.getElementById('password');
-      const errorMessage = document.getElementById('mensagem-erro');
-      loginForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      errorMessage.textContent = '';
+<!-- Main Login Experience -->
+<main class="auth-main" id="conteudo-login">
+<div aria-hidden="true" class="bg-decor">
+<div class="decor-circle decor-1"></div>
+<div class="decor-circle decor-2"></div>
+</div>
+<div class="auth-layout-grid">
+<!-- Left Editorial Column -->
+<section class="auth-showcase">
+<div class="auth-badge">
+<span class="auth-badge-dot"></span>
+<span>Acesso à Comunidade Académica</span>
+</div>
+<h1 class="auth-showcase-title">
+          Não estudes sozinho.<br/>
+<em>Volta a aprender.</em>
+</h1>
+<p class="auth-showcase-text">
+          Acede aos teus resumos guardados, consulta apontamentos verificados e colabora com milhares de estudantes universitários em todo o país.
+        </p>
+<ul class="value-props">
+<li class="value-prop-item">
+<div class="value-icon">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20">
+<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+<polyline points="14 2 14 8 20 8"></polyline>
+<line x1="16" x2="8" y1="13" y2="13"></line>
+<line x1="16" x2="8" y1="17" y2="17"></line>
+</svg>
+</div>
+<div class="value-content">
+<h4>Biblioteca organizada por cadeiras</h4>
+<p>Retoma exatamente onde paraste na tua preparação para exames.</p>
+</div>
+</li>
+<li class="value-prop-item">
+<div class="value-icon">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20">
+<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+</svg>
+</div>
+<div class="value-content">
+<h4>Sem anúncios ou cobranças</h4>
+<p>Uma plataforma 100% colaborativa e feita por estudantes para estudantes.</p>
+</div>
+</li>
+</ul>
+<div class="community-pill">
+<div aria-hidden="true" class="avatars-overlap">
+<div class="avatar-mini login-inline-016">MC</div>
+<div class="avatar-mini login-inline-017">TS</div>
+<div class="avatar-mini login-inline-018">RA</div>
+</div>
+<span class="community-pill-text">Junta-te a <strong>+2 400 estudantes</strong> ativos este semestre.</span>
+</div>
+</section>
+<!-- Right Column: Login Card -->
+<section aria-labelledby="login-heading" class="auth-card-container">
+<p class="auth-eyebrow">Bem-vindo de volta</p>
+<h2 class="auth-card-title" id="login-heading">Entrar na conta</h2>
+<p class="auth-card-desc">Introduz os teus dados para acederes aos teus apontamentos.</p>
+<!-- Feedback / Error Banner -->
+<div aria-live="assertive" class="form-message error" id="mensagem-erro" role="alert">
+<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="12" x2="12" y1="8" y2="12"></line>
+<line x1="12" x2="12.01" y1="16" y2="16"></line>
+</svg>
+<span id="mensagem-erro-texto">Email ou palavra-passe incorretos.</span>
+</div>
+<form class="app-form" id="form-login" novalidate="">
+<!-- Email Field -->
+<div class="form-group">
+<label class="form-label" for="email">Email académico ou pessoal</label>
+<div class="input-wrapper">
+<span aria-hidden="true" class="input-icon-lead">
+<svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+<polyline points="22,6 12,13 2,6"></polyline>
+</svg>
+</span>
+<input aria-describedby="email-hint" aria-required="true" autocomplete="email" class="app-input" id="email" name="username" placeholder="exemplo@universidade.pt" required="" type="email"/>
+</div>
+</div>
+<!-- Password Field -->
+<div class="form-group">
+<div class="form-label-row">
+<label class="form-label" for="password">Palavra-passe</label>
+<a class="forgot-link" href="recuperar.html">Esqueceste-te da senha?</a>
+</div>
+<div class="input-wrapper">
+<span aria-hidden="true" class="input-icon-lead">
+<svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect>
+<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+</svg>
+</span>
+<input aria-required="true" autocomplete="current-password" class="app-input has-toggle" id="password" name="password" placeholder="A tua palavra-passe secreta" required="" type="password"/>
+<button aria-label="Mostrar palavra-passe em texto simples" class="password-toggle-btn" id="toggle-password-btn" type="button">
+<svg aria-hidden="true" fill="none" height="18" id="eye-icon" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18">
+<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+<circle cx="12" cy="12" r="3"></circle>
+</svg>
+</button>
+</div>
+</div>
+<!-- Options row: Remember me -->
+<div class="form-options-row">
+<label class="checkbox-label" for="lembrar-sessao">
+<input id="lembrar-sessao" name="remember" type="checkbox"/>
+<span>Manter sessão iniciada</span>
+</label>
+</div>
+<!-- Submit Button -->
+<button class="app-primary-button" id="btn-submit" type="submit">
+<span id="btn-submit-text">Entrar na plataforma</span>
+<span aria-hidden="true" class="btn-arrow">→</span>
+</button>
+</form>
+<p class="auth-switch">
+<span>Ainda não tens conta?</span>
+<a href="register.html">Cria a tua conta gratuita</a>
+</p>
+</section>
+</div>
+</main>
+<!-- Footer conforming to the platform style -->
 
-      const submitBtn = loginForm.querySelector('button[type="submit"]');
-      const originalText= submitBtn.innerHTML;
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = 'A carregar...';
-      const formData = new URLSearchParams({
-          username: emailInput.value.trim(),
-          password: passwordInput.value
-      });
-      try {
-        const response = await fetch(`${API_BASE_URL}/auth/login`, { method: 'POST', body: formData, credentials: 'include' });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || 'Email ou palavra-passe incorretos.');
-        localStorage.setItem('user', data.username);
-        window.location.href = 'index.html';
-      }catch (error) {
-          showAlerts(error.message, 'erro');
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = originalText;
-      }
-    });
-  </script>
+
+
+<script src="../js/login.js?v=20261119-2"></script>
 </body>
 </html>

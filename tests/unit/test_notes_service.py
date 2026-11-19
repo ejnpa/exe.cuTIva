@@ -63,6 +63,51 @@ def test_read_note_content_extract_file_text(monkeypatch):
     assert result["content"] == "Texto extraído do ficheiro"
     assert storage.downloaded_filename == "documento.pdf"
 
+
+def test_read_note_content_uses_vision_ocr_for_pdf_pages(monkeypatch):
+    repository = FakeRepository(note=make_note())
+    storage = FakeStorage()
+
+    class FakeVisionOCR:
+        def transcribe_page(self, image_png):
+            assert image_png == b"imagem-da-pagina"
+            return "Texto manuscrito reconhecido"
+
+    service = NoteService(
+        repo=repository,
+        storage=storage,
+        vision_ocr=FakeVisionOCR(),
+    )
+    monkeypatch.setattr(
+        "executiva.notes.service.extract_pdf_for_ocr",
+        lambda file_bytes: [("Título digital", None), ("", b"imagem-da-pagina")],
+    )
+
+    result = service.read_note_content("nota-123")
+
+    assert result["content"] == "Título digital\n\nTexto manuscrito reconhecido"
+
+
+def test_read_note_content_returns_502_when_vision_ocr_fails(monkeypatch):
+    class FailingVisionOCR:
+        def transcribe_page(self, image_png):
+            raise RuntimeError("Ollama indisponível")
+
+    service = NoteService(
+        repo=FakeRepository(note=make_note()),
+        storage=FakeStorage(),
+        vision_ocr=FailingVisionOCR(),
+    )
+    monkeypatch.setattr(
+        "executiva.notes.service.extract_pdf_for_ocr",
+        lambda file_bytes: [("", b"imagem-da-pagina")],
+    )
+
+    with pytest.raises(HTTPException) as error:
+        service.read_note_content("nota-123")
+
+    assert error.value.status_code == 502
+
 def test_read_note_content_returns_none_when_does_not_exist(monkeypatch):
     repository = FakeRepository(note=None)
     service = NoteService(repo=repository, storage=FakeStorage())

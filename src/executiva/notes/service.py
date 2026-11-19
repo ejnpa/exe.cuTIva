@@ -6,17 +6,24 @@ from urllib.parse import unquote
 
 from fastapi import HTTPException, UploadFile
 
+from executiva.ai.vision_ocr import VisionOCRService
 from executiva.core.config import settings
 from executiva.notes.processors.image_extractor import generate_pdf_thumbnail_bytes
-from executiva.notes.processors.text_extractor import extract_text_from_file
+from executiva.notes.processors.text_extractor import extract_text_from_file, extract_pdf_for_ocr
 from executiva.notes.repository import NotesRepository
 
 class NoteService:
-    def __init__(self, repo: NotesRepository, storage):
+    def __init__(
+        self,
+        repo: NotesRepository,
+        storage,
+        vision_ocr: VisionOCRService | None = None,
+    ):
         """Recebe o repositório de apontamentos e o fornecedor de armazenamento, que serão usados nas operações deste serviço.
         """
         self.repo = repo
         self.storage = storage
+        self.vision_ocr = vision_ocr
 
     def process_upload(self, title: str,
                        school: str,
@@ -102,10 +109,62 @@ class NoteService:
     def read_note_content(self, note_id: str) -> dict | None:
         """Obtém o apontamento, descarrega o ficheiro do armazenamento e extrai o texto. Devolve metadados e conteúdo extraído, None se o apontamento não existir e HTTP 404 se o ficheiro físico não puder ser descarregado.
         """
+        source = self._get_note_file(note_id)
+        if source is None:
+            return None
+        note, file_bytes, filename = source
+
+        if Path(filename).suffix.lower() == ".pdf" and self.vision_ocr:
+            try:
+                page_results = extract_pdf_for_ocr(file_bytes)
+            except Exception as exc:
+                raise HTTPException(
+                    status_code=422,
+                    detail="Não foi possível processar as páginas deste PDF.",
+                ) from exc
+
+            if page_results:
+                page_texts = []
+                for extracted_text, image_png in page_results:
+                    page_content = extracted_text
+
+                    if image_png is not None:
+                        try:
+                            transcribed_text = self.vision_ocr.transcribe_page(image_png)
+                        except RuntimeError as exc:
+                            model = getattr(self.vision_ocr, "model", "Ollama")
+                            raise HTTPException(
+                                status_code=502,
+                                detail=f"Falha no OCR com o modelo '{model}': {exc}",
+                            ) from exc
+
+                        if transcribed_text.strip().lower() != "[sem texto legível]":
+                            page_content = transcribed_text
+
+                    if page_content.strip():
+                        page_texts.append(page_content.strip())
+
+                content = "\n\n".join(page_texts)
+            else:
+                content = extract_text_from_file(file_bytes, filename)
+        else:
+            content = extract_text_from_file(file_bytes, filename)
+
+        return self._build_note_content(note, content)
+
+    def read_note_content_without_ocr(self, note_id: str) -> dict | None:
+        """Extrai apenas o texto selecionável do ficheiro, sem invocar OCR."""
+        source = self._get_note_file(note_id)
+        if source is None:
+            return None
+        note, file_bytes, filename = source
+        content = extract_text_from_file(file_bytes, filename)
+        return self._build_note_content(note, content)
+
+    def _get_note_file(self, note_id: str):
         note = self.repo.get_by_id(note_id)
         if note is None:
             return None
-
         if not note.file_url:
             raise HTTPException(
                 status_code=404,
@@ -119,7 +178,10 @@ class NoteService:
                 status_code=404,
                 detail="O ficheiro físico já não existe no servidor."
             ) from exc
+        return note, file_bytes, filename
 
+    @staticmethod
+    def _build_note_content(note, content: str) -> dict:
         return {
             "id": note.id,
             "title": note.title,
@@ -128,7 +190,7 @@ class NoteService:
             "thumbnail_url":( f"/api/notes/{note.id}/thumbnail"
                              if note.thumbnail_url
                                 else None),
-            "content": extract_text_from_file(file_bytes, filename)
+            "content": content
         }
 
     def get_filtered_notes(

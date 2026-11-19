@@ -3,6 +3,39 @@
  * Responsável exclusiva pela comunicação HTTP com a API.
  */
 const notesService = {
+    /** Devolve os apontamentos públicos usados no catálogo de exploração. */
+    async getPublic(){
+        const response = await fetch(`${API_BASE_URL}/notes/`);
+        if (!response.ok) throw new Error(`A API respondeu com HTTP ${response.status}.`);
+        return response.json();
+    },
+
+    /** Envia um apontamento para o endpoint autenticado existente. */
+    async upload(formData){
+        const response = await fetch(`${API_BASE_URL}/notes/upload`, {
+            method: 'POST',
+            body: formData,
+            credentials: 'include',
+        });
+        if (!response.ok) {
+            let detail = 'Erro no servidor ao enviar ficheiro.';
+            try {
+                const data = await response.json();
+                if (typeof data.detail === 'string') detail = data.detail;
+            } catch {
+                // Mantém a mensagem de reserva para respostas sem JSON.
+            }
+            throw new Error(detail);
+        }
+        return response.json();
+    },
+
+    async getStructure(){
+        const response = await fetch(`${API_BASE_URL}/notes/structure`);
+        if(!response.ok) throw new Error('Não foi possível carregar a estrutura académica.');
+        return response.json();
+    },
+
      /**
      * Devolve os apontamentos do utilizador autenticado.
      */
@@ -24,6 +57,26 @@ const notesService = {
         return response.json();
     },
 
+    /** Devolve o texto extraído de um apontamento para o leitor acessível. */
+    async read(noteId, signal){
+        const safeNoteId = encodeURIComponent(noteId);
+        const response = await fetch(`${API_BASE_URL}/notes/${safeNoteId}/read`, {
+            credentials: 'include',
+            signal
+        });
+        if (!response.ok) {
+            let detail = `A API respondeu com HTTP ${response.status}.`;
+            try {
+                const payload = await response.json();
+                if (typeof payload.detail === 'string') detail = payload.detail;
+            } catch {
+                // Conserva o código HTTP se a resposta não tiver JSON.
+            }
+            throw new Error(detail);
+        }
+        return response.json();
+    },
+
      /**
      * Pede à API a versão adaptada do apontamento.
      */
@@ -35,8 +88,24 @@ const notesService = {
              signal
         });
 
-        if (!response.ok) throw new Error('Não foi possível gerar a resumo adaptado.');
-        return response.blob();
+        if (!response.ok) {
+            let detail = `A API respondeu com HTTP ${response.status}.`;
+            try {
+                const payload = await response.json();
+                if (typeof payload.detail === 'string') detail = payload.detail;
+            } catch {
+                // Mantém o estado HTTP se a resposta não vier em JSON.
+            }
+            throw new Error(detail);
+        }
+
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.toLowerCase().includes('application/pdf')) {
+            throw new Error('A API não devolveu um PDF de resumo adaptado.');
+        }
+        const pdf = await response.blob();
+        if (!pdf.size) throw new Error('A API devolveu um resumo adaptado vazio.');
+        return pdf;
     },
 
       /**
@@ -46,6 +115,31 @@ const notesService = {
         const safeNoteId = encodeURIComponent(noteId)
         const params = new URLSearchParams({audio_type: type})
         return `${API_BASE_URL}/notes/${encodeURIComponent(safeNoteId)}/audio?${params}`;
+    },
+
+    /** Gera ou obtém o áudio e devolve o ficheiro para o leitor do modal. */
+    async getAudio(noteId, type = 'adapted', signal){
+        const response = await fetch(this.getAudioUrl(noteId, type), {
+            credentials: 'include',
+            signal
+        });
+        if (!response.ok) {
+            let detail = `A API respondeu com HTTP ${response.status}.`;
+            try {
+                const payload = await response.json();
+                if (typeof payload.detail === 'string') detail = payload.detail;
+            } catch {
+                // Mantém o código HTTP quando a resposta não contém JSON.
+            }
+            throw new Error(detail);
+        }
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.toLowerCase().startsWith('audio/')) {
+            throw new Error('A API não devolveu um ficheiro de áudio.');
+        }
+        const audio = await response.blob();
+        if (!audio.size) throw new Error('A API devolveu um ficheiro de áudio vazio.');
+        return audio;
     },
 
     /**
@@ -88,10 +182,27 @@ const notesService = {
         body: JSON.stringify({note_id: noteId, kind, variant})
     });
 
-    if (!response.ok) throw new Error('Não foi possível guardar na biblioteca.');
+
+    if (!response.ok) {
+        let detail = `A API respondeu com HTTP ${response.status}.`;
+        try {
+            const payload = await response.json();
+            if (typeof payload.detail === 'string') detail = payload.detail;
+        } catch {
+            // Mantém o código HTTP se a resposta não vier em JSON.
+        }
+        throw new Error(detail);
+    }
 
     return response.json();
-}   
+},
+async getLibrary() {
+        const response  = await fetch(`${API_BASE_URL}/library`, {
+            credentials: 'include'
+        });
+        if (!response.ok) throw new Error('Não foi possível obter a biblioteca.');
+        return response.json();
+}
 
 };
 

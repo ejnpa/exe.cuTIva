@@ -14,8 +14,10 @@ class AudioService:
         if not text or not text.strip():
             return
 
-
-        comm = edge_tts.Communicate(text.strip(), self.voice)
+        # PDFs frequently yield CR/LF and repeated whitespace. Normalize before
+        # sending the text to Edge TTS, which can stall on these extracted breaks.
+        normalized_text = " ".join(text.split())
+        comm = edge_tts.Communicate(normalized_text, self.voice)
         async for chunk in comm.stream():
             if chunk.get("type") == "audio":
                 audio_bytes = chunk.get("data")

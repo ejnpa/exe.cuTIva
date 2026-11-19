@@ -58,4 +58,38 @@ def extract_text_from_file(file_bytes: bytes, filename: str) -> str:
         return extract_function(file_bytes)
     except Exception as e:
         print(f"Erro ao extrair texto do ficheiro {filename}: {e}")    
-        return"" 
+        return""
+
+def extract_pdf_for_ocr(
+        file_bytes: bytes,
+        min_text_chars: int = 80,
+) -> list[tuple[str, bytes | None]]:
+    """Devolve (texto extraído, PNG ou None) por página, pela ordem do PDF."""
+    if not pdfium:
+        return []
+    pdf = pdfium.PdfDocument(file_bytes)
+    pages = []
+
+    try:
+        for page in pdf:
+            page_text = page.get_textpage().get_text_range().strip()
+            image_png = None
+
+            if len(page_text) < min_text_chars:
+                # 300 DPI: 300 píxeis por polegada / 72 pontos por polegada.
+                rendered_page = page.render(scale=300 / 72)
+                image = rendered_page.to_pil()
+                buffer = io.BytesIO()
+                image.save(buffer, format="PNG")
+                image_png = buffer.getvalue()
+
+            pages.append((page_text, image_png))
+
+    finally:
+        pdf.close()
+
+    return pages
+
+
+
+

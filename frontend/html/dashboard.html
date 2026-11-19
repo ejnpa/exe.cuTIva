@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>exe.cuTIva — Estuda melhor, juntos</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&amp;family=OpenDyslexic:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="../css/dashboard.css" rel="stylesheet"/>
+<link href="../css/components.css?v=20261119-7" rel="stylesheet"/>
+</head>
+<body class="home-page">
+<script src="../js/theme.js"></script><script src="../js/config.js"></script>
+<script src="../js/language.js?v=20261119-2"></script>
+<script src="../js/readingOptions.js?v=20261119-2"></script>
+<script src="../js/services/notesService.js"></script><script src="../js/components.js?v=20261119-9"></script>
+
+<!-- Acessibilidade: Saltar para o conteúdo principal -->
+<a class="skip-to-content" href="#conteudo-principal">Saltar para o conteúdo principal</a>
+
+<!-- Main Landmark -->
+<main id="conteudo-principal">
+<!-- HERO SECTION -->
+<section aria-labelledby="hero-heading" class="study-hero">
+<div class="hero-copy">
+<p class="eyebrow"><span aria-hidden="true"></span> <b data-i18n="home-eyebrow1">A tua comunidade de estudo</b></p>
+<h1 data-i18n="home-title1" id="hero-heading">Não estudes sozinho.<br/><em>Estuda mais longe.</em></h1>
+<p class="hero-lead" data-i18n="home-lead">Encontra os melhores apontamentos, resumos e exames partilhados por estudantes como tu.</p>
+<!-- Pesquisa -->
+<form action="subjects.html" aria-label="Pesquisa de recursos académicos" class="main-search" method="get" role="search">
+<svg aria-hidden="true" viewbox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg>
+<label class="sr-only dashboard-inline-049" for="campo-pesquisa">Procura por disciplina, curso ou tema</label>
+<input autocomplete="off" data-i18n="home-search-placeholder" id="campo-pesquisa" name="q" placeholder="Procura por disciplina, curso ou tema..." type="search"/>
+<button data-i18n="home-btn-search" type="submit">Pesquisar</button>
+</form>
+<p class="search-caption" data-i18n="home-caption">
+<svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    Mais de <strong>1 200 recursos</strong> para começares já.
+                </p>
+</div>
+<!-- Ilustração Editorial de Documento -->
+<div aria-hidden="true" class="hero-visual">
+<div class="orbit orbit-one"></div>
+<div class="orbit orbit-two"></div>
+<div class="visual-note note-top">
+<span>👥</span> Acedido por 248 estudantes
+                </div>
+<div class="document-card">
+<div class="doc-top">
+<span class="doc-icon">PDF</span>
+<span class="dashboard-inline-050">⋯</span>
+</div>
+<div class="doc-title">Introdução à<br/>Psicologia</div>
+<div class="doc-lines">
+<i></i>
+<i></i>
+<i></i>
+<i></i>
+</div>
+<div class="doc-footer">
+<span>Resumo • 18 pág.</span>
+<span class="dashboard-inline-051">↗</span>
+</div>
+</div>
+<div class="visual-note note-bottom">
+<b>4.8</b> <span class="stars">★★★★★</span> <small class="dashboard-inline-052">(41 gostos)</small>
+</div>
+</div>
+</section>
+<!-- STATS & TRUSTED STRIP -->
+<section aria-label="Estatísticas da comunidade exe.cuTIva" class="trusted-strip">
+<p class="trusted-title" data-i18n="home-trusted-title">FEITO PARA QUEM QUER CHEGAR MAIS LONGE</p>
+<div class="stat-item">
+<span class="stat-number">+1 200</span>
+<span class="stat-label" data-i18n="home-trusted-1">recursos de estudo</span>
+</div>
+<div class="stat-item">
+<span class="stat-number">12</span>
+<span class="stat-label" data-i18n="home-trusted-2">áreas de conhecimento</span>
+</div>
+<div class="stat-item">
+<span class="stat-number">100%</span>
+<span class="stat-label" data-i18n="home-trusted-3">feito por estudantes</span>
+</div>
+</section>
+<!-- NOVA SECÇÃO: CARROSSEL DE APONTAMENTOS EM DESTAQUE -->
+<section aria-labelledby="featured-heading" class="featured-carousel-section">
+<div class="carousel-top-bar">
+<div class="carousel-heading-wrap">
+<p class="eyebrow"><span aria-hidden="true"></span> <b>Sebentas da Comunidade</b></p>
+<h2 id="featured-heading">Apontamentos em Destaque</h2>
+</div>
+<div aria-label="Navegação do carrossel" class="carousel-controls">
+<button aria-label="Ver apontamentos anteriores" class="carousel-nav-btn" id="btn-carousel-prev" title="Anterior">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="20"><polyline points="15 18 9 12 15 6"></polyline></svg>
+</button>
+<button aria-label="Ver próximos apontamentos" class="carousel-nav-btn" id="btn-carousel-next" title="Seguinte">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="20"><polyline points="9 18 15 12 9 6"></polyline></svg>
+</button>
+</div>
+</div>
+<!-- Faixa do Carrossel de Recursos -->
+<div class="carousel-track-wrapper">
+<div aria-label="Carrossel horizontal de sebentas populares" class="carousel-track" id="featured-track" role="region"><!-- Cartão 1: Medicina / Menta & Coral -->
+<article class="resource-card dashboard-inline-053">
+<div>
+<div class="resource-card-meta">
+<span class="badge-year dashboard-inline-054">2.º Ano • Medicina</span>
+<span aria-label="89 gostos da comunidade" class="likes-count dashboard-inline-055">
+<svg viewbox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+89 gostos
+</span>
+</div>
+<h3 class="resource-card-title dashboard-inline-056">Anatomia Funcional do Sistema Nervoso</h3>
+<p class="resource-details"><strong class="dashboard-inline-057">FMUP</strong> • Faculdade de Medicina da UP</p>
+</div>
+<div class="resource-footer dashboard-inline-058">
+<span class="resource-pages dashboard-inline-059">📄 34 páginas</span>
+<a aria-label="Abrir documento Anatomia Funcional do Sistema Nervoso" class="resource-open-link dashboard-inline-060" href="subjects.html?doc=anatomia-sn">
+<span>Abrir documento</span>
+<span aria-hidden="true">→</span>
+</a>
+</div>
+</article>
+<!-- Cartão 2: Direito / Âmbar Dourado -->
+<article class="resource-card dashboard-inline-061">
+<div>
+<div class="resource-card-meta">
+<span class="badge-year dashboard-inline-062">1.º Ano • Direito</span>
+<span aria-label="62 gostos da comunidade" class="likes-count dashboard-inline-055">
+<svg viewbox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+62 gostos
+</span>
+</div>
+<h3 class="resource-card-title dashboard-inline-063">Teoria Geral do Direito Civil</h3>
+<p class="resource-details"><strong class="dashboard-inline-064">Univ. Coimbra</strong> • Faculdade de Direito</p>
+</div>
+<div class="resource-footer dashboard-inline-065">
+<span class="resource-pages dashboard-inline-066">📄 48 páginas</span>
+<a aria-label="Abrir documento Teoria Geral do Direito Civil" class="resource-open-link dashboard-inline-060" href="subjects.html?doc=direito-civil">
+<span>Abrir documento</span>
+<span aria-hidden="true">→</span>
+</a>
+</div>
+</article>
+<!-- Cartão 3: Informática / Azul Celeste -->
+<article class="resource-card dashboard-inline-067">
+<div>
+<div class="resource-card-meta">
+<span class="badge-year dashboard-inline-068">2.º Ano • Informática</span>
+<span aria-label="48 gostos da comunidade" class="likes-count dashboard-inline-055">
+<svg viewbox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+48 gostos
+</span>
+</div>
+<h3 class="resource-card-title dashboard-inline-069">Introdução aos Algoritmos e Complexidade</h3>
+<p class="resource-details"><strong class="dashboard-inline-070">IST</strong> • Instituto Superior Técnico</p>
+</div>
+<div class="resource-footer dashboard-inline-071">
+<span class="resource-pages dashboard-inline-072">📄 26 páginas</span>
+<a aria-label="Abrir documento Introdução aos Algoritmos e Complexidade" class="resource-open-link dashboard-inline-060" href="subjects.html?doc=algoritmos">
+<span>Abrir documento</span>
+<span aria-hidden="true">→</span>
+</a>
+</div>
+</article>
+<!-- Cartão 4: Engenharia Mecânica / Lavanda & Roxo -->
+<article class="resource-card dashboard-inline-073">
+<div>
+<div class="resource-card-meta">
+<span class="badge-year dashboard-inline-074">3.º Ano • Eng. Mecânica</span>
+<span aria-label="41 gostos da comunidade" class="likes-count dashboard-inline-055">
+<svg viewbox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+41 gostos
+</span>
+</div>
+<h3 class="resource-card-title dashboard-inline-075">Mecânica dos Fluidos: Navier-Stokes</h3>
+<p class="resource-details"><strong class="dashboard-inline-076">FEUP</strong> • Faculdade de Engenharia da UP</p>
+</div>
+<div class="resource-footer dashboard-inline-077">
+<span class="resource-pages dashboard-inline-078">📄 42 páginas</span>
+<a aria-label="Abrir documento Mecânica dos Fluidos" class="resource-open-link dashboard-inline-060" href="subjects.html?doc=mecanica-fluidos">
+<span>Abrir documento</span>
+<span aria-hidden="true">→</span>
+</a>
+</div>
+</article>
+<!-- Cartão 5: Economia / Coral & Terracota -->
+<article class="resource-card dashboard-inline-079">
+<div>
+<div class="resource-card-meta">
+<span class="badge-year dashboard-inline-080">3.º Ano • Economia</span>
+<span aria-label="27 gostos da comunidade" class="likes-count dashboard-inline-055">
+<svg viewbox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+27 gostos
+</span>
+</div>
+<h3 class="resource-card-title dashboard-inline-081">Modelos de Crescimento Económico</h3>
+<p class="resource-details"><strong class="dashboard-inline-082">Nova SBE</strong> • School of Business and Economics</p>
+</div>
+<div class="resource-footer dashboard-inline-083">
+<span class="resource-pages dashboard-inline-084">📄 31 páginas</span>
+<a aria-label="Abrir documento Modelos de Crescimento Económico" class="resource-open-link dashboard-inline-060" href="subjects.html?doc=crescimento-economico">
+<span>Abrir documento</span>
+<span aria-hidden="true">→</span>
+</a>
+</div>
+</article></div>
+</div>
+</section>
+<!-- EXPLORAR ÁREAS DE CONHECIMENTO -->
+<section aria-labelledby="explore-heading" class="explore-section" id="como-funciona">
+<div class="section-intro">
+<div>
+<p class="eyebrow"><span aria-hidden="true"></span> <b data-i18n="home-eyebrow2">Começa por aqui</b></p>
+<h2 data-i18n="home-title2" id="explore-heading">O que precisas<br/>de aprender hoje?</h2>
+</div>
+<a aria-label="Ver todas as disciplinas disponíveis" class="text-link" href="subjects.html">
+<span data-i18n="home-link-all">Ver todas as disciplinas</span>
+<span aria-hidden="true">→</span>
+</a>
+</div>
+<div class="subject-grid"><!-- Card 1: Saúde & Bem-estar (Coral & Terracota) -->
+<a aria-label="Explorar área de Saúde e Bem-estar" class="subject-card coral dashboard-inline-085" href="subjects.html?q=Saúde">
+<div class="subject-header-row">
+<span class="subject-number dashboard-inline-086">01 • SAÚDE</span>
+<div aria-hidden="true" class="subject-icon-box dashboard-inline-087">⌁</div>
+</div>
+<div>
+<h3 class="dashboard-inline-088" data-i18n="home-cat1-title">Saúde &amp;<br/>Bem-estar</h3>
+<p class="dashboard-inline-089" data-i18n="home-cat1-desc">Enfermagem, Psicologia, Medicina</p>
+</div>
+<div class="explore-btn dashboard-inline-060">
+<span data-i18n="home-explore">Explorar área</span>
+<span aria-hidden="true">→</span>
+</div>
+</a>
+<!-- Card 2: Gestão & Economia (Lavanda & Violeta) -->
+<a aria-label="Explorar área de Gestão e Economia" class="subject-card lilac dashboard-inline-090" href="subjects.html?q=Gestão">
+<div class="subject-header-row">
+<span class="subject-number dashboard-inline-091">02 • GESTÃO</span>
+<div aria-hidden="true" class="subject-icon-box dashboard-inline-092">⌘</div>
+</div>
+<div>
+<h3 class="dashboard-inline-093" data-i18n="home-cat2-title">Gestão &amp;<br/>Economia</h3>
+<p class="dashboard-inline-094" data-i18n="home-cat2-desc">Marketing, Contabilidade, Finanças</p>
+</div>
+<div class="explore-btn dashboard-inline-095">
+<span data-i18n="home-explore">Explorar área</span>
+<span aria-hidden="true">→</span>
+</div>
+</a>
+<!-- Card 3: Tecnologia & Engenharia (Âmbar Dourado & Menta) -->
+<a aria-label="Explorar área de Tecnologia e Engenharia" class="subject-card yellow dashboard-inline-096" href="subjects.html?q=Tecnologia">
+<div class="subject-header-row">
+<span class="subject-number dashboard-inline-097">03 • TECH</span>
+<div aria-hidden="true" class="subject-icon-box dashboard-inline-098">⌇</div>
+</div>
+<div>
+<h3 class="dashboard-inline-063" data-i18n="home-cat3-title">Tecnologia &amp;<br/>Engenharia</h3>
+<p class="dashboard-inline-099" data-i18n="home-cat3-desc">Informática, Design, Matemática</p>
+</div>
+<div class="explore-btn dashboard-inline-100">
+<span data-i18n="home-explore">Explorar área</span>
+<span aria-hidden="true">→</span>
+</div>
+</a>
+<!-- Card 4: Direito & Sociedade (Azul Celeste & Marinho) -->
+<a aria-label="Explorar área de Direito e Sociedade" class="subject-card blue dashboard-inline-101" href="subjects.html?q=Direito">
+<div class="subject-header-row">
+<span class="subject-number dashboard-inline-102">04 • DIREITO</span>
+<div aria-hidden="true" class="subject-icon-box dashboard-inline-103">◒</div>
+</div>
+<div>
+<h3 class="dashboard-inline-069" data-i18n="home-cat4-title">Direito &amp;<br/>Sociedade</h3>
+<p class="dashboard-inline-104" data-i18n="home-cat4-desc">Direito, Educação, Comunicação</p>
+</div>
+<div class="explore-btn dashboard-inline-105">
+<span data-i18n="home-explore">Explorar área</span>
+<span aria-hidden="true">→</span>
+</div>
+</a></div>
+</section>
+<!-- STEPS SECTION (COMO FUNCIONA) -->
+<section aria-labelledby="steps-heading" class="steps-section">
+<div class="steps-container">
+<div class="steps-copy">
+<p class="eyebrow"><span aria-hidden="true"></span> <b data-i18n="home-eyebrow3">Simples e útil</b></p>
+<h2 data-i18n="home-title3" id="steps-heading">Uma comunidade<br/>que puxa por ti.</h2>
+<p data-i18n="home-desc3">O conhecimento cresce quando é partilhado. Junta-te a estudantes que tornam cada semestre um pouco mais leve.</p>
+<a aria-label="Criar conta gratuita na exe.cuTIva" class="dark-button dashboard-inline-106" href="register.html">
+<span data-i18n="btn-conta-gratis">Criar conta gratuita</span>
+<span aria-hidden="true">→</span>
+</a>
+</div>
+<ol class="steps-list">
+<li>
+<div aria-hidden="true" class="step-badge">01</div>
+<div class="step-content">
+<h3 data-i18n="home-step1-title">Encontra</h3>
+<p data-i18n="home-step1-desc">Pesquisa os materiais certos para a tua cadeira.</p>
+</div>
+</li>
+<li>
+<div aria-hidden="true" class="step-badge">02</div>
+<div class="step-content">
+<h3 data-i18n="home-step2-title">Aprende</h3>
+<p data-i18n="home-step2-desc">Estuda ao teu ritmo, onde estiveres.</p>
+</div>
+</li>
+<li>
+<div aria-hidden="true" class="step-badge">03</div>
+<div class="step-content">
+<h3 data-i18n="home-step3-title">Partilha</h3>
+<p data-i18n="home-step3-desc">Ajuda outros estudantes com os teus apontamentos.</p>
+</div>
+</li>
+</ol>
+</div>
+</section>
+</main>
+<!-- FOOTER INSTITUCIONAL -->
+
+
+
+
+
+<script src="../js/dashboard.js?v=20261119-2"></script>
+</body></html>

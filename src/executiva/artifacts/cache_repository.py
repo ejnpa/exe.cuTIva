@@ -162,3 +162,15 @@ class GeneratedCacheRepository:
 
         self.db.commit()
         return deleted_count
+
+    def list_saved(self, user_id: int) -> list[SavedArtifact]:
+        """Devolve os artefactos guardados pelo utilizador, do mais recente para o mais antigo."""
+        return(
+            self.db.query(SavedArtifact)
+            .filter_by(user_id = user_id)
+            .order_by(SavedArtifact.saved_at.desc())
+            .all()
+        )
+
+
+

@@ -1,68 +1,148 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Criar conta — exe.cuTIva</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <script src="../js/theme.js"></script>
-  <link rel="stylesheet" href="../css/style.css">
+<html data-theme="light" lang="pt-PT"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Criar conta — exe.cuTIva</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,400&amp;display=swap" rel="stylesheet"/>
+
+<link href="../css/register.css" rel="stylesheet"/><link href="../css/components.css?v=20261119-7" rel="stylesheet"/>
 </head>
 <body class="app-page auth-page">
+<script src="../js/theme.js"></script><script src="../js/config.js"></script>
+<script src="../js/language.js?v=20261119-2"></script>
+<script src="../js/readingOptions.js?v=20261119-2"></script>
+<script src="../js/services/notesService.js"></script><script src="../js/components.js?v=20261119-9"></script>
 
+<!-- Backdrop do Menu Hambúrguer -->
 
-  
-  <main class="auth-main"><section class="auth-card">
-    <p class="app-eyebrow" data-i18n="register-eyebrow">Começa hoje</p><h1 data-i18n="register-title">Cria a tua conta.</h1>
-    <p class="auth-intro" data-i18n="register-desc">Partilha, descobre e organiza os teus melhores materiais de estudo.</p>
-    <p id="mensagem-erro" class="form-message" role="alert"></p>
-    <form id="form-register" class="app-form">
-      <label for="nome" data-i18n="contact-name">Nome completo</label><input id="nome" type="text" autocomplete="name" required>
-      <label for="email" data-i18n="contact-email">Email</label><input id="email" type="email" autocomplete="email" required>
-      <label for="password" data-i18n="login-pass">Palavra-passe</label><input id="password" type="password" autocomplete="new-password" required>
-      <label for="confirm_password" data-i18n="register-confirm-pass">Confirmar palavra-passe</label><input id="confirm_password" type="password" autocomplete="new-password" required>
-      <button class="app-primary-button" type="submit"><span data-i18n="btn-criar-conta">Criar conta</span> <span>→</span></button>
-    </form>
-    <p class="auth-switch"><span data-i18n="register-has-account">Já tens conta?</span> <a href="login.html" data-i18n="register-login">Inicia sessão</a></p>
-  </section></main>
+<!-- Drawer Lateral do Menu Hambúrguer -->
 
+<!-- Cabeçalho Principal -->
 
+<!-- Conteúdo Principal: Autenticação / Criação de Conta -->
+<main class="auth-main">
+<div class="container">
+<div class="auth-grid">
+<!-- Coluna Esquerda: Narrativa de Boas-Vindas e Inclusão -->
+<div class="auth-intro-content">
+<div class="auth-intro-badge">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="14"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            Comunidade Académica Aberta
+          </div>
+<h1 class="auth-intro-title">O teu estudo, <em>acessível</em> e colaborativo.</h1>
+<p class="auth-intro-desc">
+            Cria a tua conta gratuita na <strong>exe.cu<span class="register-inline-018">TI</span>va</strong>. Acede a milhares de apontamentos verificados, organiza as tuas disciplinas e partilha conhecimento sem sobrecarga cognitiva.
+          </p>
+<div class="auth-benefits-list">
+<div class="auth-benefit-item">
+<div class="benefit-icon-box">
+<svg fill="none" height="20" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+</div>
+<div>
+<div class="benefit-text-title">Acesso Total &amp; Gratuito</div>
+<div class="benefit-text-sub">Consulta resumos e esquemas de Medicina, Direito, Informática e Engenharia.</div>
+</div>
+</div>
+<div class="auth-benefit-item">
+<div class="benefit-icon-box">
+<svg fill="none" height="20" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="20"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+</div>
+<div>
+<div class="benefit-text-title">Neurodiversidade em Primeiro Lugar</div>
+<div class="benefit-text-sub">Modos daltónico, alto contraste e fonte para dislexia nativos em todos os materiais.</div>
+</div>
+</div>
+<div class="auth-benefit-item">
+<div class="benefit-icon-box">
+<svg fill="none" height="20" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
+</div>
+<div>
+<div class="benefit-text-title">Partilha e Reconhecimento</div>
+<div class="benefit-text-sub">Ganha pontos comunitários e reconhecimento pelos apontamentos que publicas.</div>
+</div>
+</div>
+</div>
+<div class="auth-trust-banner">
+<svg class="register-inline-019" fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+<span>Plataforma 100% gratuita para estudantes em Portugal</span>
+</div>
+</div>
+<!-- Coluna Direita: Cartão do Formulário de Registo -->
+<section aria-labelledby="form-heading" class="auth-card">
+<div class="card-header-badge">
+<svg fill="none" height="13" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="13"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" x2="20" y1="8" y2="14"></line><line x1="23" x2="17" y1="11" y2="11"></line></svg>
+            Novo Registo
+          </div>
+<h2 class="auth-card-title" id="form-heading">Cria a tua conta.</h2>
+<p class="auth-card-subtitle">Junta-te a milhares de estudantes a partilhar e organizar os seus apontamentos.</p>
+<!-- Mensagem de Erro com acessibilidade aria -->
+<div aria-live="polite" class="form-message" id="mensagem-erro" role="alert"></div>
+<form class="register-form" id="form-register" novalidate="">
+<!-- Campo Nome -->
+<div class="form-group">
+<label class="form-label" for="nome">Nome completo</label>
+<div class="input-wrapper">
+<svg class="input-icon" fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+<input autocomplete="name" class="form-input" id="nome" name="nome" placeholder="ex.: Maria Silva" required="" type="text"/>
+</div>
+</div>
+<!-- Campo Email -->
+<div class="form-group">
+<label class="form-label" for="email">Email académico ou pessoal</label>
+<div class="input-wrapper">
+<svg class="input-icon" fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+<input autocomplete="email" class="form-input" id="email" name="email" placeholder="estudante@universidade.pt" required="" type="email"/>
+</div>
+</div>
+<!-- Campo Palavra-passe -->
+<div class="form-group">
+<label class="form-label" for="password">Palavra-passe</label>
+<div class="input-wrapper">
+<svg class="input-icon" fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+<input autocomplete="new-password" class="form-input" id="password" name="password" placeholder="Mínimo 8 caracteres" required="" type="password"/>
+<button aria-label="Mostrar palavra-passe" class="input-toggle-password" data-password-target="password" type="button">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+</button>
+</div>
+<span class="password-hint">Usa pelo menos 8 caracteres com letras e números.</span>
+</div>
+<!-- Campo Confirmar Palavra-passe -->
+<div class="form-group">
+<label class="form-label" for="confirm_password">Confirmar palavra-passe</label>
+<div class="input-wrapper">
+<svg class="input-icon" fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+<input autocomplete="new-password" class="form-input" id="confirm_password" name="confirm_password" placeholder="Repete a palavra-passe" required="" type="password"/>
+<button aria-label="Mostrar confirmação de palavra-passe" class="input-toggle-password" data-password-target="confirm_password" type="button">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+</button>
+</div>
+</div>
+<!-- Checkbox Termos de Utilização -->
+<div class="terms-group">
+<label class="checkbox-label">
+<input checked="" class="checkbox-input" id="aceito-termos" required="" type="checkbox"/>
+<span>Concordo com os <a href="#">Termos de Utilização</a> e a <a href="#">Política de Privacidade</a> da comunidade exe.cuTIva.</span>
+</label>
+</div>
+<!-- Botão de Submissão Coral -->
+<button class="btn-register-submit" id="btn-submit" type="submit">
+<span>Criar conta gratuita</span>
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="18"><line x1="5" x2="19" y1="12" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+</button>
+</form>
+<!-- Alternar para Iniciar Sessão -->
+<p class="form-footer-switch">
+            Já tens conta na plataforma?
+            <a href="login.html">Inicia sessão aqui</a>
+</p>
+</section>
+</div>
+</div>
+</main>
+<!-- Rodapé Institucional Consistente -->
 
-    <script src="../js/config.js"></script>
-  <script src="../js/components.js"></script>
-  <script src="../js/readingOptions.js"></script>
-    <script src="../js/language.js"></script>
-    <script src="../js/UI.js"></script>
-    <script src="../js/auth.js"></script>
-  <script src="../js/documentViewer.js"></script>
-    
-  <script>
-      const registerForm = document.getElementById("form-register")
-      const usernameInput = document.getElementById("nome");
-      const emailInput = document.getElementById("email");
-      const passwordInput = document.getElementById("password");
-      const confirmPasswordInput = document.getElementById("confirm_password");
-      const errorMessage = document.getElementById('mensagem-erro');
-      registerForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
+<!-- Scripts Funcionais & Integração FastAPI -->
 
-      errorMessage.textContent = '';
-      if (passwordInput.value !== confirmPasswordInput.value) { errorMessage.textContent = 'As palavras-passe não coincidem.'; return; }
-      try {
-        const response = await fetch(`${API_BASE_URL}/auth/register`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                username: usernameInput.value,
-                email: emailInput.value,
-                password: passwordInput.value
-            })
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || 'Não foi possível criar a conta.');
-        window.location.href = 'login.html';
-      } catch (error) { errorMessage.textContent = error.message; }
-    });
-  </script>
-</body>
-</html>
+<script src="../js/register.js?v=20261119-1"></script></body></html>

@@ -32,12 +32,30 @@
           - "--exclude=infrastructure/.terraform"
           - "--exclude=infrastructure/terraform-state-backup.json"
       become: false   
+
+    - name: Sincronizar páginas HTML e remover páginas antigas do servidor
+      ansible.posix.synchronize:
+        src: ./frontend/html/
+        dest: /home/emanuel/executiva/frontend/html/
+        delete: true
+      become: false
       
     - name: Reconstruir e levantar infraestrutura Docker
       community.docker.docker_compose_v2:
           project_src: /home/emanuel/executiva
           state: present
           build: always
+      become: false
+
+    - name: Validar a configuração do Nginx
+      ansible.builtin.command:
+        cmd: docker exec proxy_gateway nginx -t
+      changed_when: false
+      become: false
+
+    - name: Recarregar a configuração do Nginx
+      ansible.builtin.command:
+        cmd: docker exec proxy_gateway nginx -s reload
       become: false
 
     - name: Limpar cache expirado

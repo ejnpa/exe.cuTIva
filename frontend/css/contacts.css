@@ -1,0 +1,69 @@
+@layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+    .shadow-coral {
+      box-shadow: 0 4px 14px -2px rgba(242, 110, 94, 0.35);
+    }
+    .shadow-coral:hover {
+      box-shadow: 0 6px 20px -2px rgba(242, 110, 94, 0.45);
+    }
+    .opendyslexic-active {
+      font-family: 'OpenDyslexic', 'DM Sans', sans-serif !important;
+      letter-spacing: 0.05em !important;
+      line-height: 1.8 !important;
+    }
+    .text-amplified {
+      font-size: 110% !important;
+    }
+
+
+/* A página de Contactos acompanha os mesmos temas que o cabeçalho global. */
+:root[data-theme="light"] body#page-body { background-color:var(--chrome-app-paper); color:var(--chrome-app-ink); }
+:root[data-theme="dark"] body#page-body { background-color:#121817; color:#f3f5f4; }
+:root[data-theme="colorblind"] body#page-body { background-color:#fff; color:#000; }
+:root[data-theme="dark"] body#page-body [class~="bg-white"],
+:root[data-theme="dark"] body#page-body [class~="bg-[#ffffff]"],
+:root[data-theme="dark"] body#page-body [class~="bg-[#f8fcfa]"],
+:root[data-theme="dark"] body#page-body [class~="bg-surface-container-lowest"],
+:root[data-theme="dark"] body#page-body [class~="bg-[#fef8eb]"],
+:root[data-theme="dark"] body#page-body [class~="bg-[#ebf6f2]/50"],
+:root[data-theme="dark"] body#page-body [class~="bg-surface-container"] { background-color:#1b2321; }
+:root[data-theme="dark"] body#page-body [class~="text-on-surface"],
+:root[data-theme="dark"] body#page-body [class~="text-[#17211f]"],
+:root[data-theme="dark"] body#page-body [class~="text-[#131d1c]"] { color:#f3f5f4; }
+:root[data-theme="dark"] body#page-body [class~="text-on-surface-variant"],
+:root[data-theme="dark"] body#page-body [class~="text-[#66716e]"] { color:#c3ceca; }
+:root[data-theme="dark"] body#page-body [class~="border-surface-container"],
+:root[data-theme="dark"] body#page-body [class~="border-[#e2e8e5]"] { border-color:#394541; }
+:root[data-theme="dark"] body#page-body [class~="bg-[#f26e5e]"] { background-color:#f47f71; }
+:root[data-theme="dark"] body#page-body [class~="text-[#f26e5e]"] { color:#f47f71; }
+:root[data-theme="dark"] body#page-body [class~="bg-[#fcc067]"] { background-color:#5a4828; }
+:root[data-theme="dark"] body#page-body [class~="text-[#432a00]"] { color:#ffddb2; }
+:root[data-theme="colorblind"] body#page-body [class~="bg-white"],
+:root[data-theme="colorblind"] body#page-body [class~="bg-[#ffffff]"],
+:root[data-theme="colorblind"] body#page-body [class~="bg-surface-container-lowest"],
+:root[data-theme="colorblind"] body#page-body [class~="bg-[#f8fcfa]"],
+:root[data-theme="colorblind"] body#page-body [class~="bg-[#ebf6f2]/50"],
+:root[data-theme="colorblind"] body#page-body [class~="bg-surface-container"] { background-color:#f4f7f6; }
+:root[data-theme="colorblind"] body#page-body [class~="bg-[#fef8eb]"] { background-color:#e9eceb; }
+:root[data-theme="colorblind"] body#page-body [class~="text-on-surface"],
+:root[data-theme="colorblind"] body#page-body [class~="text-[#17211f]"],
+:root[data-theme="colorblind"] body#page-body [class~="text-[#131d1c]"] { color:#000; }
+:root[data-theme="colorblind"] body#page-body [class~="text-on-surface-variant"],
+:root[data-theme="colorblind"] body#page-body [class~="text-[#66716e]"] { color:#2c3e3b; }
+:root[data-theme="colorblind"] body#page-body [class~="bg-[#f26e5e]"],
+:root[data-theme="colorblind"] body#page-body [class~="bg-[#fcc067]"] { background-color:#005ab5; }
+:root[data-theme="colorblind"] body#page-body [class~="text-[#f26e5e]"],
+:root[data-theme="colorblind"] body#page-body [class~="text-[#29657c]"],
+:root[data-theme="colorblind"] body#page-body [class~="text-[#815500]"] { color:#005a70; }
+:root[data-theme="colorblind"] body#page-body [class~="border-surface-container"],
+:root[data-theme="colorblind"] body#page-body [class~="border-[#e2e8e5]"] { border-color:#526360; }

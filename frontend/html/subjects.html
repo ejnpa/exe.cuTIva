@@ -1,181 +1,265 @@
-<!DOCTYPE html>
-<html lang="pt-PT">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Explorar materiais — exe.cuTIva</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <script src="../js/theme.js"></script>
-    <link rel="stylesheet" href="../css/style.css">
-</head>
-<body class="app-page resource-page">
-  <main>
-    <section class="page-hero">
-        <p class="app-eyebrow" data-i18n="subjects-eyebrow">Biblioteca académica</p>
-        <h1 data-i18n="subjects-title">Encontra o material<br><em>que precisas.</em></h1>
-        <p data-i18n="subjects-desc">Pesquisa apontamentos e resumos partilhados pela comunidade.</p>
-    </section>
-    <section class="resource-content">
-        <label class="resource-search" for="resource-query">
-            <span>⌕</span>
-            <input id="resource-query" type="search" data-i18n="subjects-search-placeholder" placeholder="Pesquisa por título, disciplina ou curso">
-            <small id="resource-count"></small>
-        </label>
-        <div id="resource-grid" class="resource-grid">
-            <p class="loading-state" data-i18n="subjects-loading">A carregar materiais…</p>
-        </div>
-    </section>
-  </main>
-
-  <script src="../js/config.js"></script>
-  <script src="../js/components.js"></script>
-  <script src="../js/readingOptions.js"></script>
-  <script src="../js/language.js"></script>
-  <script src="../js/services/notesService.js"></script>
-  <script src="../js/UI.js"></script>
-  <script src="../js/auth.js"></script>
-  <script src="../js/documentViewer.js"></script>
-  
-  <script>
-    const grid = document.getElementById('resource-grid');
-    const query = document.getElementById('resource-query');
-    const count = document.getElementById('resource-count');
-    let notes = [];
-
-    /**
-     * * Apresenta os materiais que correspondem à pesquisa.
-     * */
-    function renderNotes() {
-      const term = query.value.trim().toLowerCase();
-      const filtered = notes.filter(note => {
-          const searchableText = [
-              note.title,
-              note.subject,
-              note.course,
-              note.school
-          ].join(' ').toLowerCase();
-          return searchableText.includes(term);
-          });
-
-      count.textContent = filtered.length ? String(filtered.length) : '';
-      const escape = window.escapedHtml;
-      // Reutiliza a função global definida em auth.js.
-      const isAuthenticated = Boolean(getCurrentUser());
-
-
-      const emptyMessage = window.AppLanguage ? window.AppLanguage.get('pesquisa-vazia'):'Não foram encontrados materiais';
-      const emptySuggestion = window.AppLanguage ? window.AppLanguage.get('pesquisa-sugestao'):'Tenta outra pesquisa ou partilha o primeiro apontamento.';
-      const uploadLabel = window.AppLanguage ? window.AppLanguage.get('upload-titulo'):'Partilhar apontamento.';
-      const viewLabel = window.AppLanguage ? window.AppLanguage.get('btn-ver-ficheiro'):'Ver material';
-
-      if (filtered.length === 0) {
-          const message = notes.length > 0
-              ? emptyMessage
-              : 'Ainda não existem materiais partilhados.';
-          const emptyAction = notes.length === 0
-              ? isAuthenticated
-                  ? `<a href="upload.html">${escape(uploadLabel)}</a>`
-                  : '<a href="login.html">Iniciar sessão</a>'
-              : '';
-
-          grid.innerHTML = `
-                <div class="empty-state">
-                    <b>${escape(message)}</b>
-                    <p>${escape(emptySuggestion)}</p>
-                    ${emptyAction}
-                </div>
-           `;
-          return;
-        }
-
-        grid.innerHTML = filtered.map(note => {
-            const noteId = window.escapedHtml(note.id);
-            const title = window.escapedHtml(note.title);
-            const subject = window.escapedHtml(note.subject || 'Apontamento');
-            const course = window.escapedHtml(note.course || 'Material de estudo');
-            const school = window.escapedHtml(note.school || 'Escola');
-            const year = note.year ? ` — ${window.escapedHtml(note.year)}º ano` : '';
-            const likes = Number(note.likes) || 0;
-
-            const likeAction = isAuthenticated
-                ? `
-        <button
-          type="button"
-          class="btn-like ${note.liked_by_user ? 'is-liked' : ''}"
-          data-note-id="${noteId}"
-          aria-pressed="${Boolean(note.liked_by_user)}"
-          aria-label="Gostos: ${likes}"
-          onclick="if (window.toggleLike) window.toggleLike(this, this.dataset.noteId)"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-          </svg>
-          <span class="like-count">${likes}</span>
-        </button>
-      `
-      : `
-        <a href="login.html" aria-label="Inicia sessão para gostar deste material">
-          Iniciar sessão para gostar
-        </a>
-      `;
-
-            return  `
-      <article class="resource-card">
-        <div class="resource-file">
-          <span>PDF</span>
-          <b>${subject}</b>
-        </div>
-
-        <div class="resource-info">
-          <p class="resource-meta">${course}</p>
-          <h2>${title}</h2>
-          <p>${school}${year}</p>
-
-          <div class="resource-card__actions">
-            ${likeAction}
-
-            <button
-              class="document-modal-trigger"
-              type="button"
-              data-document-id="${noteId}"
-              data-document-title="${title}"
-            >
-              ${escape(viewLabel)}
-              <span aria-hidden="true">→</span>
+<!DOCTYPE html><html lang="pt-PT"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="../css/subjects.css"><link rel="stylesheet" href="../css/components.css?v=20261119-7">
+<script src="../js/theme.js"></script><script src="../js/config.js"></script><script src="../js/language.js"></script><script src="../js/readingOptions.js"></script><script src="../js/components.js?v=20261119-9"></script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><main class="w-full pt-20 bg-surface min-h-[calc(100vh-320px)]"><div class="flex flex-col w-full">
+<!-- Subtle decorative ambient background (contained) -->
+<div class="relative w-full max-w-[1280px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin pt-space-lg pb-space-xl">
+<!-- Top Editorial Header & Discovery Bar -->
+<section class="relative mb-space-xl">
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg pb-space-lg">
+<div class="max-w-2xl">
+<div class="flex items-center gap-space-xs mb-space-xs">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary/10 text-secondary font-label-sm text-label-sm uppercase tracking-wider">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              Repositório Aberto
+            </span>
+<span class="text-outline text-label-sm font-label-sm">•</span>
+<span class="text-on-surface-variant font-label-sm text-label-sm">Comunidade Académica</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight leading-tight">
+            Explorar Apontamentos Académicos
+          </h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs leading-relaxed max-w-xl">
+            Arquivo colaborativo de sínteses, sebentas e cadernos de estudo revistos por pares para o ensino universitário nacional.
+          </p>
+</div>
+<!-- Quick Metrics / Micro Badge -->
+<div class="flex items-center gap-space-md p-space-sm bg-surface-container-low rounded-xl self-start lg:self-end">
+<div class="flex items-center gap-2 px-space-sm py-1 bg-surface-container-lowest rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-primary-container text-[18px]">verified</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Integridade Verificada</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">menu_book</span>
+<span>Acesso Livre &amp; Direto</span>
+</div>
+</div>
+</div>
+<!-- Focused Search and Ordering Tray -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm">
+<form class="flex flex-col md:flex-row items-stretch md:items-center gap-space-md"><div class="relative flex-1 group"><div class="absolute inset-y-0 left-0 pl-space-md flex items-center pointer-events-none text-secondary"><span class="material-symbols-outlined text-[22px]">search</span></div><input class="w-full pl-12 pr-10 py-3 bg-surface-container-low text-on-surface font-body-md text-body-md rounded-xl placeholder:text-on-surface-variant/70 focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-[#f26e5e]/40 transition-all" id="resource-query" placeholder="Pesquisar por título, cadeira, curso ou instituição..." type="text"><button class="absolute inset-y-0 right-0 pr-space-md flex items-center text-on-surface-variant hover:text-on-surface transition-colors" title="Limpar pesquisa" type="button"><span class="material-symbols-outlined text-[18px]">cancel</span></button></div><div class="flex items-center gap-space-sm shrink-0"><label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider hidden sm:block" for="sort-select">Ordenar:</label><div class="relative min-w-[190px]"><select class="w-full appearance-none bg-surface-container-low text-on-surface font-label-md text-label-md py-3 pl-space-md pr-10 rounded-xl cursor-pointer focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-[#f26e5e]/40 transition-all" id="sort-select"><option value="relevance">Mais Relevantes</option><option value="recent">Mais Recentes (Ano Letivo)</option><option value="likes">Mais Apreciados</option><option value="alpha">Ordem Alfabética (A-Z)</option></select><span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant text-[20px]">unfold_more</span></div><button class="flex items-center gap-2 px-space-lg py-3 rounded-xl bg-[#f26e5e] hover:bg-[#a8372c] text-white font-label-md text-label-md font-semibold transition-all shadow-[0_2px_8px_-2px_rgba(242,110,94,0.3)]" type="submit"><span class="material-symbols-outlined text-[20px]">search</span><span class="hidden sm:inline">Pesquisar</span></button></div></form>
+<!-- Dynamic Results Counter & Active Query Feedback -->
+<div class="mt-space-sm pt-space-sm flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-secondary">filter_list</span>
+<span class="font-semibold text-on-surface" id="resource-count" aria-live="polite">A mostrar 6 materiais encontrados</span>
+<span>para a pesquisa de</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-mono font-medium">"Direito"</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px] text-tertiary">info</span>
+<span>Pesquisa textual direta em títulos, cadeiras, cursos e escolas</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Results Grid (3 Primary Cards + Interactive Likes) -->
+<section class="mb-space-xl">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter" id="resource-grid" aria-live="polite" aria-busy="true"><p class="loading-state">A carregar materiais…</p></div>
+</section>
+<!-- Guest Visitor Notice (Dynamic popup banner for likes) -->
+<div class="hidden fixed bottom-6 right-6 z-50 max-w-sm bg-inverse-surface text-inverse-on-surface p-space-md rounded-2xl shadow-xl transition-all transform duration-300" id="guest-like-modal">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary-container text-[24px]">favorite</span>
+<div class="flex-1">
+<p class="font-title-md text-title-md text-inverse-on-surface leading-tight">Inicia sessão na exe.cuTIva</p>
+<p class="font-body-sm text-body-sm text-inverse-on-surface/80 mt-1">
+            Inicia sessão para guardar e gostar de materiais criados por colegas de todo o país.
+          </p>
+<div class="flex items-center gap-space-sm mt-space-sm">
+<a class="font-label-sm text-label-sm font-bold text-inverse-surface bg-primary-container hover:bg-primary px-3 py-1.5 rounded-lg transition-colors" data-path="autenticacao" href="#">
+              Entrar agora
+            </a>
+<button class="font-label-sm text-label-sm text-inverse-on-surface/70 hover:text-inverse-on-surface px-2 py-1" type="button">
+              Mais tarde
             </button>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join('');
-        }
+</div>
+</div>
+<button class="text-inverse-on-surface/60 hover:text-inverse-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Editorial Highlight: Real UI States Demonstration (4 Estados Oficiais) -->
+<section class="mt-space-xl pt-space-lg">
+<div class="mb-space-lg max-w-2xl">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider block mb-space-xs font-semibold">
+          Comportamento e Resiliência da Interface
+        </span>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">
+          Estados Visuais Reais da Plataforma
+        </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-relaxed">
+          Para garantir uma leitura calma e previsível sob qualquer circunstância de rede ou pesquisa, a exe.cuTIva implementa quatro estados formais e estruturados:
+        </p>
+</div>
+<!-- State switcher tabs for clear showcase -->
+<div class="flex flex-wrap gap-2 mb-space-md p-1.5 bg-surface-container-low rounded-xl w-fit">
+<button class="state-btn px-4 py-2 rounded-lg font-label-md text-label-md font-semibold text-on-surface bg-surface-container-lowest shadow-sm transition-all" id="btn-state-loading" type="button">
+          a) A Carregar (Skeleton)
+        </button>
+<button class="state-btn px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" id="btn-state-no-results" type="button">
+          b) Sem Resultados
+        </button>
+<button class="state-btn px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" id="btn-state-error" type="button">
+          c) Erro de Ligação
+        </button>
+<button class="state-btn px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" id="btn-state-empty" type="button">
+          d) Lista Vazia
+        </button>
+</div>
+<!-- Container that switches states -->
+<div class="bg-surface-container-low/40 rounded-3xl p-space-md md:p-space-lg min-h-[340px] flex items-center justify-center">
+<!-- Estado A: Carregamento (Skeleton cards serenos) -->
+<div class="state-view w-full" id="state-loading-view">
+<div class="flex items-center justify-between mb-space-md">
+<div class="h-4 w-48 bg-surface-container-highest rounded animate-pulse"></div>
+<div class="h-3 w-24 bg-surface-container-highest rounded animate-pulse"></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Skeleton Card 1 -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm space-y-space-md animate-pulse">
+<div class="flex justify-between items-center">
+<div class="h-5 w-24 bg-surface-container-high rounded-md"></div>
+<div class="h-4 w-12 bg-surface-container-high rounded"></div>
+</div>
+<div class="flex gap-space-sm">
+<div class="w-12 h-16 bg-surface-container-high rounded-lg shrink-0"></div>
+<div class="space-y-2 flex-1 pt-1">
+<div class="h-5 bg-surface-container-high rounded w-4/5"></div>
+<div class="h-3 bg-surface-container-high rounded w-3/5"></div>
+</div>
+</div>
+<div class="h-20 bg-surface-container-high/60 rounded-xl"></div>
+<div class="flex justify-between pt-space-xs">
+<div class="h-8 w-16 bg-surface-container-high rounded-lg"></div>
+<div class="h-8 w-28 bg-surface-container-high rounded-lg"></div>
+</div>
+</div>
+<!-- Skeleton Card 2 -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm space-y-space-md animate-pulse hidden md:block">
+<div class="flex justify-between items-center">
+<div class="h-5 w-28 bg-surface-container-high rounded-md"></div>
+<div class="h-4 w-12 bg-surface-container-high rounded"></div>
+</div>
+<div class="flex gap-space-sm">
+<div class="w-12 h-16 bg-surface-container-high rounded-lg shrink-0"></div>
+<div class="space-y-2 flex-1 pt-1">
+<div class="h-5 bg-surface-container-high rounded w-5/6"></div>
+<div class="h-3 bg-surface-container-high rounded w-2/4"></div>
+</div>
+</div>
+<div class="h-20 bg-surface-container-high/60 rounded-xl"></div>
+<div class="flex justify-between pt-space-xs">
+<div class="h-8 w-16 bg-surface-container-high rounded-lg"></div>
+<div class="h-8 w-28 bg-surface-container-high rounded-lg"></div>
+</div>
+</div>
+<!-- Skeleton Card 3 -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm space-y-space-md animate-pulse hidden lg:block">
+<div class="flex justify-between items-center">
+<div class="h-5 w-20 bg-surface-container-high rounded-md"></div>
+<div class="h-4 w-12 bg-surface-container-high rounded"></div>
+</div>
+<div class="flex gap-space-sm">
+<div class="w-12 h-16 bg-surface-container-high rounded-lg shrink-0"></div>
+<div class="space-y-2 flex-1 pt-1">
+<div class="h-5 bg-surface-container-high rounded w-3/4"></div>
+<div class="h-3 bg-surface-container-high rounded w-4/6"></div>
+</div>
+</div>
+<div class="h-20 bg-surface-container-high/60 rounded-xl"></div>
+<div class="flex justify-between pt-space-xs">
+<div class="h-8 w-16 bg-surface-container-high rounded-lg"></div>
+<div class="h-8 w-28 bg-surface-container-high rounded-lg"></div>
+</div>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center mt-space-md">
+            A sincronizar apontamentos do repositório comunitário com baixa latência...
+          </p>
+</div>
+<!-- Estado B: Sem Resultados -->
+<div class="state-view hidden w-full max-w-lg mx-auto py-space-lg text-center" id="state-no-results-view">
+<div class="w-16 h-16 rounded-full bg-surface-container-high mx-auto flex items-center justify-center mb-space-md text-secondary">
+<!-- Inline gentle academic SVG icon -->
+<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+<circle cx="11" cy="11" r="8"></circle>
+<line x1="21" x2="16.65" y1="21" y2="16.65"></line>
+<line x1="8" x2="14" y1="11" y2="11"></line>
+</svg>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-space-xs">
+            Nenhum apontamento encontrado para este critério
+          </h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-md max-w-sm mx-auto leading-relaxed">
+            Experimenta utilizar termos mais abrangentes, como o nome simples da disciplina (ex: "Cálculo" ou "Direito Penal").
+          </p>
+<div class="flex items-center justify-center gap-space-sm">
+<button class="px-space-md py-2.5 bg-secondary text-on-secondary font-label-md text-label-md rounded-xl hover:bg-secondary/90 transition-all shadow-sm" type="button">
+              Limpar pesquisa
+            </button>
+<a class="px-space-md py-2.5 bg-surface-container-lowest text-on-surface font-label-md text-label-md rounded-xl hover:bg-surface-container-high transition-all" data-path="partilhar-apontamento" href="#">
+              Submeter este material
+            </a>
+</div>
+</div>
+<!-- Estado C: Erro de Ligação -->
+<div class="state-view hidden w-full max-w-lg mx-auto py-space-lg text-center" id="state-error-view">
+<div class="w-16 h-16 rounded-full bg-error-container/60 mx-auto flex items-center justify-center mb-space-md text-error">
+<span class="material-symbols-outlined text-[32px]">cloud_off</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-space-xs">
+            Não foi possível carregar os materiais
+          </h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-md max-w-sm mx-auto leading-relaxed">
+            Ocorreu uma instabilidade na ligação ao arquivo académico. Os teus apontamentos guardados continuam em segurança.
+          </p>
+<button class="inline-flex items-center gap-2 px-space-lg py-2.5 bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md rounded-xl transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+<span>Tentar recarregar</span>
+</button>
+</div>
+<!-- Estado D: Lista Vazia (Geral da Disciplina) -->
+<div class="state-view hidden w-full max-w-lg mx-auto py-space-lg text-center" id="state-empty-view">
+<div class="w-16 h-16 rounded-full bg-tertiary-fixed-dim/30 mx-auto flex items-center justify-center mb-space-md text-tertiary">
+<span class="material-symbols-outlined text-[32px]">folder_special</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-space-xs">
+            Esta secção ainda não contém ficheiros
+          </h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-md max-w-sm mx-auto leading-relaxed">
+            Sê a primeira pessoa a partilhar os teus resumos ou notas de aula para ajudar estudantes do mesmo ano.
+          </p>
+<a class="inline-flex items-center gap-2 px-space-md py-2.5 bg-surface-container-lowest text-primary font-label-md text-label-md rounded-xl shadow-sm hover:bg-primary-fixed transition-all" data-path="partilhar-apontamento" href="#">
+<span class="material-symbols-outlined text-[18px]">upload_file</span>
+<span>Partilhar o primeiro PDF</span>
+</a>
+</div>
+</div>
+</section>
+<!-- Quiet Academic Integrity Footer Callout -->
+<section class="mt-space-xl p-space-lg bg-surface-container-lowest rounded-2xl shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[22px]">balance</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md text-on-surface">Compromisso com o Código de Ética Académica</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Apenas são admitidos apontamentos pessoais de autoria própria. É proibida a partilha de enunciados com reserva de direitos ou gravações não autorizadas.
+          </p>
+</div>
+</div>
+<a class="whitespace-nowrap px-space-md py-2 text-secondary hover:text-on-secondary hover:bg-secondary rounded-lg font-label-md text-label-md transition-all self-end md:self-center" data-path="etica-academica" href="#">
+        Ler Diretrizes
+      </a>
+</section>
+</div>
+</div>
+</main>
 
-        document.addEventListener('DOMContentLoaded', async () => {
-            query.value = new URLSearchParams(window.location.search).get('q') || '';
 
-            query.addEventListener('input', renderNotes);
 
-            try{
-                const response = await fetch(`${API_BASE_URL}/notes/`);
-                if (!response.ok){
-                    throw new Error(`A API respondeu com HTTP ${response.status}.`);
-                }
 
-                notes = await response.json()
-                renderNotes()
-            }catch (error){
-                console.error('Erro ao carregar os materiais:', error);
-                const errorMessage = window.AppLanguage
-                    ? window.AppLanguage.get('subjects-loading-error')
-                    : 'Não foi possível carregar os materiais.'
 
-                grid.innerHTML = `
-                    <p class="loading-state error-state">
-                        ${window.escapedHtml(errorMessage)}
-                    </p>
-                `;
-            }
-        });
-</script>
-</body>
-</html>
+<script src="../js/auth.js"></script><script src="../js/services/notesService.js"></script><script src="../js/UI.js"></script><script src="../js/documentViewer.js"></script><script src="../js/subjects.js"></script></body></html>

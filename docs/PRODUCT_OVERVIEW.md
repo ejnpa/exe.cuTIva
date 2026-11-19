@@ -34,7 +34,7 @@ Não há no código uma gestão de escolas/instituições por conta, grupos de e
 - O formulário de upload usa essa árvore para ativar sucessivamente os selects de escola, curso, ano e disciplina.
 - A estrutura é carregada de `src/executiva/academic_structure/data.json`; não é uma gestão editável pela interface.
 
-**Ficheiros principais:** `frontend/js/cascade.js`, `frontend/js/services/structureService.js`, `src/executiva/academic_structure/`.
+**Ficheiros principais:** `frontend/js/cascade.js`, `frontend/js/services/notesService.js`, `src/executiva/academic_structure/`.
 
 ### Apontamentos e ficheiros
 
@@ -66,7 +66,7 @@ Não há no código uma gestão de escolas/instituições por conta, grupos de e
 
 - Um modal partilhado abre o documento original num `iframe`.
 - Para utilizadores autenticados, o modal mostra ações para pedir resumo, preparar áudio e guardar um artefacto.
-- O backend extrai texto de PDF usando `pypdfium2` e de DOCX se `python-docx` estiver disponível. O formulário atual, porém, restringe a seleção a PDF e o upload backend não aceita DOCX.
+- Para gerar o resumo adaptado, o backend extrai o texto selecionável do PDF com `pypdfium2`, sem invocar OCR, e de DOCX se `python-docx` estiver disponível. A leitura de conteúdo pela rota `/read` pode usar OCR visual em páginas com pouco texto selecionável. O formulário atual restringe a seleção a PDF e o upload backend não aceita DOCX.
 - A adaptação envia até 4.000 caracteres ao Ollama, usando o modelo `llama3` e instruções para produzir tópicos curtos em Português de Portugal destinados a estudantes com PHDA.
 - O resumo é convertido em PDF, com Markdown sanitizado e regras de apresentação para leitura. A saída inclui formatação biónica que coloca parte das palavras a negrito.
 - O áudio é sintetizado em MP3 através de Edge TTS, com a voz `pt-PT-RaquelNeural`.
@@ -106,9 +106,9 @@ As páginas estáticas são servidas pelo Nginx a partir de `/html/`. O cabeçal
 | `myNotes.html` | Lista própria com abrir, gostar e apagar. Um controlo no HTML redireciona para login se não encontrar utilizador local; API também exige sessão. | Implementada no código. |
 | `profile.html` | Carrega e atualiza nome, avatar e palavra-passe via API. | Implementada no código. |
 | `contacts.html` | Formulário com nome, email, assunto e mensagem. O submit mostra aviso de indisponibilidade e limpa os valores; não existe endpoint de contacto no router da API. | Interface presente, envio não implementado. |
-| `library.html` | Documento HTML com título genérico e body vazio. | Página não implementada. |
+| `library.html` | Apresenta apontamentos próprios e resumos/áudios guardados. Pesquisa/filtros e modos de apresentação correm no cliente. | Interface ligada a `GET /api/notes/me` e `GET /api/library`; vídeos, transcrições, coleções e métricas de armazenamento não são fornecidos pela API. |
 
-Percurso principal: visitante → explorar/pesquisar → abrir documento; visitante → registar → iniciar sessão → carregar apontamento → vê-lo em “Os meus apontamentos” → abrir documento e pedir resumo/áudio. O utilizador pode guardar um resumo/áudio pela ação do modal, mas não existe percurso de interface para consultar o conteúdo guardado.
+Percurso principal: visitante → explorar/pesquisar → abrir documento; visitante → registar → iniciar sessão → carregar apontamento → vê-lo em “Os meus apontamentos” → abrir documento e pedir resumo/áudio → guardar o artefacto → consultar apontamentos e artefactos na Biblioteca.
 
 ## 5. Estado funcional: implementado, incompleto ou ausente
 
@@ -129,7 +129,8 @@ Percurso principal: visitante → explorar/pesquisar → abrir documento; visita
 | Gerar PDF adaptado | Implementado no percurso do modal | Requer sessão, texto extraível e Ollama/modelo acessível; não há verificação de autoria neste endpoint. |
 | Gerar/ouvir áudio | Implementado no percurso do modal | Requer sessão, texto extraível e Edge TTS; cache depende do storage. |
 | Guardar resumo/áudio | Endpoint e botão implementados | Backend só permite guardar artefactos de apontamentos do próprio utilizador; o modal apresenta a ação para qualquer sessão, pelo que pode receber erro 403 noutros apontamentos. |
-| Consultar/remover artefactos guardados | Não implementado na API/interface encontrada | Existe modelo de dados e operação interna de remoção de associação na repository, mas não há endpoint GET/listagem/remoção nem interface da biblioteca. |
+| Consultar artefactos guardados | Implementado | `GET /api/library` e página `library.html`; lista resumos/áudios associados pelo utilizador. |
+| Remover artefactos guardados | Não implementado na API/interface encontrada | Existe operação interna de remoção de associação na repository, mas não há endpoint para a interface. |
 | Contactar a equipa | Incompleto | Formulário sem envio real e sem endpoint; mostra aviso e repõe o formulário. |
 | Pesquisa por texto no backend | Não implementada como endpoint de pesquisa | Pesquisa atual é no cliente, após obter todos os resultados. |
 | Ficheiros DOCX | Incompleto/incoerente | Extrator e visualização suportam DOCX em código, mas upload backend atual não aceita `.docx` e a interface aceita apenas PDF. |
@@ -178,7 +179,7 @@ A reutilização é feita com funções de template e classes CSS, não com Web 
 | Selects académicos dependentes | `frontend/js/cascade.js` | Upload de apontamento. |
 | Editor de perfil | `.profile-*`, `frontend/js/profile.js` | Página de perfil. |
 
-O cabeçalho atual também monta ações de autenticação; `frontend/js/auth.js` contém outra função `renderAuthArea` e outro logout, constituindo caminhos de implementação sobrepostos no código. Não significa que ambos sejam apresentados simultaneamente.
+O cabeçalho atual monta ações de autenticação em `components.js`; `auth.js` fornece `getCurrentUser()` e centraliza `logout()`. `renderAuthArea()` foi removida por não ter chamadas.
 
 ## 9. Comunicação entre frontend e endpoints FastAPI
 
@@ -197,8 +198,8 @@ O cabeçalho atual também monta ações de autenticação; `frontend/js/auth.js
 | `POST /api/auth/login` | Validar credenciais e emitir cookie | `login.html`; formulário (`username`, `password`); devolve mensagem e nome. |
 | `GET /api/auth/me` | Obter perfil atual | `profile.js`; requer cookie válido. |
 | `PATCH /api/auth/me` | Atualizar nome, palavra-passe e/ou avatar | `profile.js`; multipart; requer cookie. |
-| `POST /api/auth/logout` | Apagar cookie de sessão | `components.js`/`auth.js`; requer pedido ao mesmo serviço. |
-| `GET /api/notes/structure` | Obter hierarquia académica | `structureService.js` usado por `cascade.js`. |
+| `POST /api/auth/logout` | Apagar cookie de sessão | `auth.js`, chamado por `components.js` e pela página inicial; requer pedido ao mesmo serviço. |
+| `GET /api/notes/structure` | Obter hierarquia académica | `notesService.getStructure()` usado por `cascade.js`. |
 | `GET /api/notes/` | Listar materiais e aplicar filtros académicos de query | `subjects.html` usa a rota sem filtros e faz pesquisa local. |
 | `POST /api/notes/upload` | Carregar material e metadados | `upload.html`; multipart; exige sessão. |
 | `GET /api/notes/me` | Listar materiais do utilizador atual | `notesService.getAll()` em `myNotes.js`; exige sessão. |
@@ -213,8 +214,9 @@ O cabeçalho atual também monta ações de autenticação; `frontend/js/auth.js
 | `POST /api/notes/{id}/like` | Registar gosto | `notesService.setLike()`; exige sessão. |
 | `DELETE /api/notes/{id}/like` | Remover gosto | `notesService.setLike()`; exige sessão. |
 | `POST /api/library/save` | Gerar/reutilizar e associar resumo/áudio à biblioteca | `notesService.saveArtifact()`; exige sessão e, no router atual, que o apontamento seja do próprio utilizador. |
+| `GET /api/library` | Listar artefactos guardados pelo utilizador | `notesService.getLibrary()` em `library.js`; exige sessão. |
 
-Não foi encontrado endpoint de contacto nem endpoint para consultar/remover artefactos guardados da biblioteca.
+Não foi encontrado endpoint de contacto nem endpoint para remover artefactos guardados da biblioteca.
 
 ## Dependências externas e condições de execução
 

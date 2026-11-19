@@ -7,6 +7,7 @@ import requests
 
 from executiva.ai.messages import AImessages
 from executiva.ai.service import AIAccessibilityService
+from executiva.ai.vision_ocr import VisionOCRService
 from executiva.audio.service import AudioService
 from executiva.notes.processors import image_extractor, pdf_generator, text_extractor
 
@@ -152,11 +153,40 @@ def test_ai_service_propaga_erro_nao_de_rede_da_resposta(monkeypatch):
         AIAccessibilityService().adapt_text("Texto longo o suficiente.")
 
 
+def test_vision_ocr_envia_imagem_ao_ollama_e_devolve_transcricao(monkeypatch):
+    service = VisionOCRService()
+    captured = {}
+
+    class FakeResponse:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"message": {"content": "  Texto manuscrito  "}}
+
+    def fake_post(url, json, timeout):
+        captured.update(url=url, payload=json, timeout=timeout)
+        return FakeResponse()
+
+    monkeypatch.setattr("executiva.ai.vision_ocr.requests.post", fake_post)
+
+    result = service.transcribe_page(b"png-da-pagina")
+
+    assert result == "Texto manuscrito"
+    assert captured["url"] == service.chat_url
+    assert captured["payload"]["model"] == service.model
+    assert captured["payload"]["stream"] is False
+    assert captured["payload"]["messages"][0]["images"] == [
+        "cG5nLWRhLXBhZ2luYQ=="
+    ]
+    assert captured["timeout"] == (5, 45)
+
+
 @pytest.mark.anyio
 async def test_audio_service_stream_so_devolve_blocos_de_audio(monkeypatch):
     class FakeCommunicate:
         def __init__(self, text, voice):
-            assert text == "Olá"
+            assert text == "Olá Mundo !"
             assert voice == "pt-PT-RaquelNeural"
 
         async def stream(self):
@@ -168,7 +198,7 @@ async def test_audio_service_stream_so_devolve_blocos_de_audio(monkeypatch):
     monkeypatch.setattr("executiva.audio.service.edge_tts.Communicate", FakeCommunicate)
     chunks = [
         chunk
-        async for chunk in AudioService().stream_audio("  Olá  ")
+        async for chunk in AudioService().stream_audio("  Olá\r\n  Mundo\t!  ")
     ]
 
     assert chunks == [b"parte-1", b"parte-2"]

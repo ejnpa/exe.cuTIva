@@ -11,10 +11,17 @@ from executiva.core.security import get_current_user
 from executiva.artifacts.service import GeneratedArtifactService
 from executiva.notes.service import NoteService
 from executiva.users.models import User
-from executiva.artifacts.schemas import SavedArtifactRequest,SavedArtifactResponse
+from executiva.artifacts.schemas import SavedArtifactRequest,SavedArtifactResponse, SavedArtifactItem
 
 router = APIRouter(prefix="/api/library", tags=['Library'])
 
+@router.get("", response_model=list[SavedArtifactItem])
+async def list_library(
+        current_user: User = Depends(get_current_user),
+        artifacts: GeneratedArtifactService = Depends(get_generated_artifact_service),
+):
+    """Lista os resumos e áudios guardados pelo utilizador autenticado."""
+    return artifacts.cache.list_saved(current_user.id)
 
 
 
@@ -34,7 +41,14 @@ async def save_artifact(
             status_code=403,
             detail="Não tem permissão para guardar artefactos deste apontamento"
         )
-    note_data = notes.read_note_content(request.note_id)
+    read_text = notes.read_note_content
+    if request.kind == "summary" or request.variant == "adapted":
+        read_text = getattr(
+            notes,
+            "read_note_content_without_ocr",
+            notes.read_note_content,
+        )
+    note_data = read_text(request.note_id)
     if note_data is None or not note_data.get("content"):
         raise HTTPException(
             status_code=404,

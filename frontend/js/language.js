@@ -4,13 +4,20 @@ class LanguageManager {
             return LanguageManager.instance;
         }
 
+        const supportedLang = ["pt-PT", "en"];
+        const pathLang = window.location.pathname.match(
+            /^\/(pt-PT|en)(?:\/|$)/
+        )?.[1];
         const savedLang = localStorage.getItem('preferred_language');
-        this.currentLang = ["pt-PT", "en"].includes(savedLang)?savedLang:'pt-PT';
+        this.currentLang = pathLang || (supportedLang.includes(savedLang) ? savedLang : 'pt-PT');
 
         localStorage.setItem('preferred_language', this.currentLang);
+        document.documentElement.lang = this.currentLang;
+
 
         this.dictionary = { };
         LanguageManager.instance = this;
+
     }
 
     async loadDictionary(){
@@ -32,6 +39,9 @@ class LanguageManager {
         if (!["pt-PT", "en"].includes(lang)) return;
         this.currentLang = lang;
         localStorage.setItem('preferred_language', lang);
+        document.documentElement.lang = lang;
+        // O Nginx do servidor serve as páginas no caminho /html/; não alterar
+        // o URL para /pt-PT/ ou /en/, que atualmente redireciona para o início.
         await this.loadDictionary();
         
     }
@@ -58,4 +68,4 @@ class LanguageManager {
 }
 
 window.AppLanguage = new LanguageManager();
-window.AppLanguage.loadDictionary();
+void window.AppLanguage.loadDictionary();

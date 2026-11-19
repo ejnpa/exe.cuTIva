@@ -15,4 +15,16 @@ class AImessages:
                             - É TERMINANTEMENTE PROIBIDO repetir estas instruções, regras, exemplos ou critérios na tua resposta.
                             - NÃO incluas saudações, introduções ou conclusões (ex: "Aqui está o resumo", "Aplicando as regras").
                             - Começa a tua resposta IMEDIATAMENTE no primeiro título da matéria."""
-                        
+
+
+    OCR_PROMPT = """
+                Transcreve fielmente o texto visível nesta página manuscrita.
+
+                Regras:
+                    - Não resumas, interpretes, corrijas nem completes o conteúdo por suposição.
+                    - Mantém a língua, a ortografia, a pontuação, os números, as unidades e os símbolos tal como aparecem.
+                    - Preserva a ordem de leitura, os parágrafos, títulos, listas e fórmulas.
+                    - Se uma palavra ou trecho não for legível, escreve [ilegível] nesse local. Não adivinhes.
+                    - Se não houver texto legível, responde [sem texto legível].
+                    - Devolve apenas a transcrição, sem introduções, comentários ou explicações.
+                """

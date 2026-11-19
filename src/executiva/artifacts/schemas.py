@@ -1,5 +1,6 @@
 from typing import Literal
 from pydantic import BaseModel
+from datetime import datetime
 
 class SavedArtifactRequest(BaseModel):
     """Dados enviados para gerar e guardar um artefacto na biblioteca."""
@@ -11,4 +12,16 @@ class SavedArtifactRequest(BaseModel):
 class SavedArtifactResponse(BaseModel):
     """Confirmação devolvida depois de guardar o artefacto."""
     message: str
+
+class SavedArtifactItem(BaseModel):
+    id: int
+    note_id: str
+    note_title: str
+    kind: Literal["summary", "audio"]
+    variant: Literal["original", "adapted"]
+    result_text: str | None
+    saved_at: datetime
+
+    class Config:
+        from_attributes = True
 

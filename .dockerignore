@@ -10,4 +10,7 @@ infrastructure/
 tests/
 **/__pycache__/
 *.py[cod]
-.pytest_cache/
+/.pytest_cache
+/.pytest_cache/**
+**/.pytest_cache
+**/.pytest_cache/**

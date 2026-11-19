@@ -50,7 +50,8 @@ class GeneratedArtifactService:
 
         summary = self.ai_service.adapt_text(text)
         if not summary or summary.startswith("Erro:"):
-            raise RuntimeError("A IA não conseguiu gerar o resumo.")
+            detail = summary.removeprefix("Erro:").strip() if summary else "A IA devolveu um resumo vazio."
+            raise RuntimeError(detail or "A IA não conseguiu gerar o resumo.")
 
         now = datetime.now(timezone.utc)
         self.cache.save(

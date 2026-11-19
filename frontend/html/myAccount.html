@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+
+<html data-theme="light" lang="pt-PT"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Os Meus Apontamentos &amp; Perfil — exe.cuTIva</title>
+<!-- Typography & Icons -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/opendyslexic@1.0.3/dist/opendyslexic/opendyslexic.css" id="dyslexic-font-link" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="../js/myAccount-tailwind-config.js"></script>
+<link href="../css/myAccount.css" rel="stylesheet"/><link href="../css/components.css?v=20261119-7" rel="stylesheet"/>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased transition-colors duration-200">
+<script src="../js/theme.js"></script><script src="../js/config.js"></script>
+<script src="../js/language.js?v=20261119-2"></script>
+<script src="../js/readingOptions.js?v=20261119-2"></script>
+<script src="../js/components.js?v=20261119-9"></script>
+
+<!-- ==================== 1. CABEÇALHO UNIFICADO WCAG AAA ==================== -->
+
+<!-- ==================== GAVETA LATERAL OFF-CANVAS ACESSÍVEL ==================== -->
+
+
+<!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+<main class="w-full pt-28 pb-16 min-h-[calc(100vh-320px)]">
+<div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+<!-- Toast Flutuante de Feedback -->
+<div aria-live="polite" class="fixed bottom-8 right-8 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 px-4 py-3 bg-surface-container-highest text-on-surface rounded-xl shadow-xl border border-[#e2e8e5]" id="toastNotification" role="status">
+<span class="material-symbols-outlined text-secondary" id="toastIcon">check_circle</span>
+<span class="font-body-md text-sm font-medium" id="toastMessage">Operação concluída com sucesso.</span>
+</div>
+<!-- ==================== 2. CABEÇALHO DO ESTUDANTE / EDITORIAL ==================== -->
+<section class="bg-surface-container-lowest rounded-2xl p-6 md:p-8 border border-[#e2e8e5] shadow-[0_2px_12px_rgba(23,33,31,0.03)] relative overflow-hidden">
+<div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<!-- Avatar + Informações Principais -->
+<div class="flex flex-col sm:flex-row sm:items-center gap-5">
+<div class="relative group self-start sm:self-auto">
+<div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-surface-container ring-4 ring-primary-container/20 shadow-inner">
+<img alt="Fotografia de perfil" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" id="avatarImage"/>
+</div>
+<label class="absolute inset-0 rounded-full bg-black/40 backdrop-blur-xs flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-white text-xs font-medium" for="avatarUploadInput">
+<span class="material-symbols-outlined text-[22px]">photo_camera</span>
+<span>Alterar</span>
+</label>
+<input accept="image/png, image/jpeg, image/webp" class="hidden" id="avatarUploadInput" type="file"/>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+                  Conta Académica Verificada • Universidade de Lisboa
+                </span>
+</div>
+<h1 class="font-display text-3xl sm:text-4xl text-on-surface font-semibold tracking-tight mt-1.5" id="headerDisplayName">
+              </h1>
+<div class="flex items-center gap-2.5 mt-2 flex-wrap text-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">alternate_email</span>
+                  <span id="accountEmailDisplay"></span>
+                </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-surface-container text-on-surface-variant" title="Gerido pela federação académica FCCN">
+<span class="material-symbols-outlined text-[12px]">lock</span> Não editável
+                </span>
+</div>
+</div>
+</div>
+<!-- Métricas Limpas -->
+<div class="flex items-center gap-6 sm:gap-8 bg-surface-container-low px-6 py-4 rounded-xl border border-[#e2e8e5]/70 self-start lg:self-auto">
+<div class="text-left">
+<span class="text-xs uppercase tracking-wider text-on-surface-variant font-medium">Documentos</span>
+<p class="font-display text-2xl font-bold text-on-surface" id="statsDocCount">0</p>
+</div>
+<div class="w-px h-8 bg-[#e2e8e5]"></div>
+<div class="text-left">
+<span class="text-xs uppercase tracking-wider text-on-surface-variant font-medium">Impacto</span>
+<p class="font-display text-2xl font-bold text-primary flex items-center gap-1">
+                <span id="statsImpactCount">0</span> <span class="material-symbols-outlined text-[20px] text-primary my-account-inline-003">favorite</span>
+</p>
+</div>
+<div class="w-px h-8 bg-[#e2e8e5]"></div>
+<div class="text-left">
+<span class="text-xs uppercase tracking-wider text-on-surface-variant font-medium">Grau</span>
+<p class="font-title-md text-base font-semibold text-on-surface mt-0.5">Licenciatura</p>
+</div>
+</div>
+</div>
+<div class="hidden mt-4 p-3 bg-surface-container rounded-lg text-xs text-on-surface-variant flex items-center gap-2" id="avatarValidationFeedback">
+<span class="material-symbols-outlined text-secondary text-[18px]" id="avatarStatusIcon">info</span>
+<span id="avatarStatusText">Apenas ficheiros PNG, JPEG ou WebP até 1.5MB são suportados.</span>
+</div>
+</section>
+<!-- ==================== SEPARADORES / TABS & BOTÃO PRIMÁRIO ==================== -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<!-- Separadores com foco acessível -->
+<div class="flex items-center gap-1.5 bg-surface-container-low p-1.5 rounded-xl border border-[#e2e8e5]" id="apontamentos" role="tablist">
+<button aria-selected="true" class="flex items-center gap-2 px-4 py-2 rounded-lg font-title-md text-sm font-semibold transition-all bg-surface-container-lowest text-on-surface shadow-xs" data-tab="notes" id="tabBtnNotes" role="tab" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary-container">auto_stories</span>
+<span>Os Meus Apontamentos</span>
+<span class="ml-1 px-2 py-0.5 text-xs bg-primary-container/20 text-on-primary-container rounded-full font-bold" id="tabCountBadge">0</span>
+</button>
+<button aria-selected="false" class="flex items-center gap-2 px-4 py-2 rounded-lg font-title-md text-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all" data-tab="profile" id="tabBtnProfile" role="tab" type="button">
+<span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+<span>Definições &amp; Segurança</span>
+</button>
+</div>
+<!-- Botão Primário Coral Exato #f26e5e com cantos suaves -->
+<a class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-label-md text-sm font-semibold text-white bg-primary-container hover:bg-primary transition-all duration-200 shadow-[0_4px_14px_-2px_rgba(242,110,94,0.4)] active:scale-95" data-path="partilhar-apontamento" href="#">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+<span>Partilhar novo apontamento</span>
+</a>
+</div>
+<!-- ==================== 3. LISTA DE APONTAMENTOS (TAB 1) ==================== -->
+<div class="space-y-4" id="tabContentNotes">
+<div class="space-y-4" id="notesListContainer">
+<!-- Card 1: Sistemas Operativos -->
+<article class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 border border-[#e2e8e5] shadow-xs hover:shadow-md transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-5" id="note-item-1">
+<div class="flex items-start gap-4">
+<!-- Badge Documento Menta Suave -->
+<div class="w-16 h-20 bg-emerald-50 border border-emerald-200/80 rounded-xl flex-shrink-0 flex flex-col items-center justify-center text-emerald-800 shadow-inner">
+<span class="material-symbols-outlined text-[28px]">menu_book</span>
+<span class="font-mono text-[10px] uppercase font-bold tracking-wider mt-1">PDF • 42P</span>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-secondary-container/40 text-on-secondary-container">Engenharia Informática</span>
+<span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-surface-container text-on-surface-variant">2.º Ano</span>
+<span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-surface-container text-on-surface-variant">Semestre 2</span>
+</div>
+<h2 class="font-display text-xl sm:text-2xl font-semibold text-on-surface tracking-tight">
+                  Sistemas Operativos - Apontamentos Completos
+                </h2>
+<p class="text-sm text-on-surface-variant line-clamp-1 max-w-2xl">
+                  Gestão de processos, semáforos, escalonamento CPU e memória virtual. Diagramas esquemáticos revistos.
+                </p>
+<div class="flex items-center gap-3 pt-1 text-xs text-on-surface-variant">
+<span class="flex items-center gap-1 font-semibold text-primary">
+<span class="material-symbols-outlined text-[16px] my-account-inline-003">favorite</span>
+<span id="likes-count-1">48</span> gostos
+                  </span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">download</span> 342 transferências
+                  </span>
+<span class="text-outline-variant">•</span>
+<span>Atualizado há 3 semanas</span>
+</div>
+</div>
+</div>
+<!-- Ações -->
+<div class="flex items-center gap-2 justify-end self-end md:self-center">
+<button class="px-4 py-2 rounded-full bg-surface-container text-secondary hover:bg-secondary hover:text-white font-title-md text-xs font-semibold transition-colors flex items-center gap-1.5" title="Pré-visualizar apontamento" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span>Visualizar</span>
+</button>
+<button aria-label="Gostar de Sistemas Operativos" class="p-2 rounded-full bg-surface-container text-on-surface-variant hover:text-primary transition-colors" id="like-btn-1" title="Gostar deste apontamento" type="button">
+<span class="material-symbols-outlined text-[20px]" id="like-icon-1">favorite_border</span>
+</button>
+<button aria-label="Eliminar apontamento" class="p-2 rounded-full bg-surface-container text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors" title="Eliminar apontamento" type="button">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</article>
+<!-- Card 2: Redes de Computadores -->
+<article class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 border border-[#e2e8e5] shadow-xs hover:shadow-md transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-5" id="note-item-2">
+<div class="flex items-start gap-4">
+<!-- Badge Documento Menta Suave -->
+<div class="w-16 h-20 bg-emerald-50 border border-emerald-200/80 rounded-xl flex-shrink-0 flex flex-col items-center justify-center text-emerald-800 shadow-inner">
+<span class="material-symbols-outlined text-[28px]">calculate</span>
+<span class="font-mono text-[10px] uppercase font-bold tracking-wider mt-1">PDF • 8P</span>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-secondary-container/40 text-on-secondary-container">Redes de Computadores</span>
+<span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-surface-container text-on-surface-variant">3.º Ano</span>
+<span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-surface-container text-on-surface-variant">Exame Nacional</span>
+</div>
+<h2 class="font-display text-xl sm:text-2xl font-semibold text-on-surface tracking-tight">
+                  Redes de Computadores - Folha de Fórmulas
+                </h2>
+<p class="text-sm text-on-surface-variant line-clamp-1 max-w-2xl">
+                  Cálculo de sub-redes IPv4/IPv6, algoritmos de Dijkstra e Bellman-Ford, temporizadores TCP e fórmulas de débito.
+                </p>
+<div class="flex items-center gap-3 pt-1 text-xs text-on-surface-variant">
+<span class="flex items-center gap-1 font-semibold text-primary">
+<span class="material-symbols-outlined text-[16px] my-account-inline-003">favorite</span>
+<span id="likes-count-2">21</span> gostos
+                  </span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">download</span> 189 transferências
+                  </span>
+<span class="text-outline-variant">•</span>
+<span>Atualizado há 1 mês</span>
+</div>
+</div>
+</div>
+<!-- Ações -->
+<div class="flex items-center gap-2 justify-end self-end md:self-center">
+<button class="px-4 py-2 rounded-full bg-surface-container text-secondary hover:bg-secondary hover:text-white font-title-md text-xs font-semibold transition-colors flex items-center gap-1.5" title="Pré-visualizar folha" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span>Visualizar</span>
+</button>
+<button aria-label="Gostar de Redes de Computadores" class="p-2 rounded-full bg-surface-container text-on-surface-variant hover:text-primary transition-colors" id="like-btn-2" title="Gostar deste apontamento" type="button">
+<span class="material-symbols-outlined text-[20px]" id="like-icon-2">favorite_border</span>
+</button>
+<button aria-label="Eliminar apontamento" class="p-2 rounded-full bg-surface-container text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors" title="Eliminar apontamento" type="button">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</article>
+<!-- Card 3: Bases de Dados -->
+<article class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 border border-[#e2e8e5] shadow-xs hover:shadow-md transition-all duration-200 flex flex-col md:flex-row md:items-center justify-between gap-5" id="note-item-3">
+<div class="flex items-start gap-4">
+<!-- Badge Documento Menta Suave -->
+<div class="w-16 h-20 bg-emerald-50 border border-emerald-200/80 rounded-xl flex-shrink-0 flex flex-col items-center justify-center text-emerald-800 shadow-inner">
+<span class="material-symbols-outlined text-[28px]">terminal</span>
+<span class="font-mono text-[10px] uppercase font-bold tracking-wider mt-1">PDF • 19P</span>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-secondary-container/40 text-on-secondary-container">Bases de Dados</span>
+<span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-surface-container text-on-surface-variant">2.º Ano</span>
+<span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-surface-container text-on-surface-variant">Laboratório</span>
+</div>
+<h2 class="font-display text-xl sm:text-2xl font-semibold text-on-surface tracking-tight">
+                  Álgebra Relacional e SQL Avançado
+                </h2>
+<p class="text-sm text-on-surface-variant line-clamp-1 max-w-2xl">
+                  Exemplos práticos de transações ACID, triggers, normalização 3FN e BCNF com exercícios resolvidos.
+                </p>
+<div class="flex items-center gap-3 pt-1 text-xs text-on-surface-variant">
+<span class="flex items-center gap-1 font-semibold text-primary">
+<span class="material-symbols-outlined text-[16px] my-account-inline-003">favorite</span>
+<span id="likes-count-3">0</span> gostos
+                  </span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">download</span> 64 transferências
+                  </span>
+<span class="text-outline-variant">•</span>
+<span>Atualizado há 2 dias</span>
+</div>
+</div>
+</div>
+<!-- Ações -->
+<div class="flex items-center gap-2 justify-end self-end md:self-center">
+<button class="px-4 py-2 rounded-full bg-surface-container text-secondary hover:bg-secondary hover:text-white font-title-md text-xs font-semibold transition-colors flex items-center gap-1.5" title="Pré-visualizar apontamento" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span>Visualizar</span>
+</button>
+<button aria-label="Gostar de Álgebra Relacional" class="p-2 rounded-full bg-surface-container text-on-surface-variant hover:text-primary transition-colors" id="like-btn-3" title="Gostar deste apontamento" type="button">
+<span class="material-symbols-outlined text-[20px]" id="like-icon-3">favorite_border</span>
+</button>
+<button aria-label="Eliminar apontamento" class="p-2 rounded-full bg-surface-container text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors" title="Eliminar apontamento" type="button">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</article>
+</div>
+<!-- Empty State amigável quando todos forem apagados -->
+<div class="hidden flex-col items-center justify-center p-12 bg-surface-container-lowest rounded-2xl border border-[#e2e8e5] text-center space-y-4" id="notesEmptyState">
+<div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[32px]">folder_open</span>
+</div>
+<div class="space-y-1">
+<h3 class="font-display text-xl font-semibold text-on-surface">Ainda não partilhaste nenhum apontamento</h3>
+<p class="text-sm text-on-surface-variant max-w-md">
+              Os teus resumos e cadernos de aula podem enriquecer os estudos da comunidade académica.
+            </p>
+</div>
+<a class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-title-md text-sm font-semibold text-white bg-primary-container hover:bg-primary transition-colors" data-path="partilhar-apontamento" href="#">
+<span class="material-symbols-outlined text-[18px]">upload_file</span>
+<span>Partilhar o teu primeiro PDF</span>
+</a>
+</div>
+</div>
+<!-- ==================== DEFINIÇÕES & SEGURANÇA (TAB 2) ==================== -->
+<span class="account-section-anchor" id="definicoes-conta" aria-hidden="true"></span><div class="hidden space-y-6" id="tabContentProfile">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Formulários de perfil e senha -->
+<div class="lg:col-span-7 space-y-6">
+<!-- Dados Pessoais -->
+<form class="bg-surface-container-lowest rounded-2xl p-6 sm:p-8 border border-[#e2e8e5] shadow-xs space-y-4" id="profileDetailsForm">
+<div>
+<span class="text-xs uppercase font-bold tracking-wider text-secondary">Identidade</span>
+<h3 class="font-display text-2xl font-semibold text-on-surface mt-1">Dados Pessoais</h3>
+<p class="text-xs text-on-surface-variant">O teu nome de apresentação é visível nos teus cadernos partilhados.</p>
+</div>
+<div class="space-y-1">
+<label class="block text-xs font-semibold text-on-surface" for="inputFullName">Nome de Apresentação</label>
+<div class="relative">
+<input class="w-full px-3.5 py-2 rounded-lg bg-surface-container-low border border-[#e2e8e5] text-sm text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none" id="inputFullName" required="" type="text"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">edit</span>
+</div>
+</div>
+<div class="space-y-1">
+<label class="block text-xs font-semibold text-on-surface" for="inputEmail">Email Académico Federado</label>
+<input class="w-full px-3.5 py-2 rounded-lg bg-surface-container border border-[#e2e8e5] text-sm text-on-surface-variant cursor-not-allowed opacity-80" disabled="" id="inputEmail" type="email"/>
+<p class="text-[11px] text-on-surface-variant">Validado centralmente pela FCCN / ULisboa. Não alterável diretamente nesta consola.</p>
+</div>
+<div class="pt-2 flex justify-end">
+<button class="px-5 py-2 rounded-xl bg-primary-container hover:bg-primary text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors" id="saveProfileBtn" type="submit">
+<span class="material-symbols-outlined text-[16px]">save</span>
+<span>Guardar alterações</span>
+</button>
+</div>
+</form>
+<!-- Palavra-passe -->
+<form class="bg-surface-container-lowest rounded-2xl p-6 sm:p-8 border border-[#e2e8e5] shadow-xs space-y-4" id="passwordForm">
+<div>
+<span class="text-xs uppercase font-bold tracking-wider text-secondary">Credenciais</span>
+<h3 class="font-display text-2xl font-semibold text-on-surface mt-1">Alterar Palavra-passe</h3>
+<p class="text-xs text-on-surface-variant">Protege a tua conta com pelo menos 8 caracteres alfanuméricos.</p>
+</div>
+<div class="space-y-1">
+<label class="block text-xs font-semibold text-on-surface" for="currentPassword">Palavra-passe atual</label>
+<input class="w-full px-3.5 py-2 rounded-lg bg-surface-container-low border border-[#e2e8e5] text-sm text-on-surface focus:ring-2 focus:ring-primary-container focus:outline-none" id="currentPassword" placeholder="••••••••••••" required="" type="password"/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="space-y-1">
+<label class="block text-xs font-semibold text-on-surface" for="newPassword">Nova Palavra-passe</label>
+<input class="w-full px-3.5 py-2 rounded-lg bg-surface-container-low border border-[#e2e8e5] text-sm text-on-surface focus:ring-2 focus:ring-primary-container focus:outline-none" id="newPassword" minlength="8" placeholder="Mínimo 8 caracteres" required="" type="password"/>
+</div>
+<div class="space-y-1">
+<label class="block text-xs font-semibold text-on-surface" for="confirmPassword">Confirmar Palavra-passe</label>
+<input class="w-full px-3.5 py-2 rounded-lg bg-surface-container-low border border-[#e2e8e5] text-sm text-on-surface focus:ring-2 focus:ring-primary-container focus:outline-none" id="confirmPassword" minlength="8" placeholder="Repete a nova senha" required="" type="password"/>
+</div>
+</div>
+<div class="hidden p-3 bg-error-container text-on-error-container rounded-lg text-xs flex items-center gap-2" id="passwordErrorAlert">
+<span class="material-symbols-outlined text-[16px]">error</span>
+<span id="passwordErrorText">As palavras-passe não coincidem.</span>
+</div>
+<div class="pt-2 flex justify-end">
+<button class="px-5 py-2 rounded-xl bg-surface-container hover:bg-secondary hover:text-white text-on-surface text-xs font-semibold transition-colors flex items-center gap-1.5" id="savePasswordBtn" type="submit">
+<span class="material-symbols-outlined text-[16px]">lock_reset</span>
+<span>Atualizar palavra-passe</span>
+</button>
+</div>
+</form>
+</div>
+<!-- Coluna Direita: Ética e Acessibilidade Local -->
+<div class="lg:col-span-5 space-y-6">
+<div class="bg-surface-container-low rounded-2xl p-6 border border-[#e2e8e5] space-y-3">
+<span class="text-xs uppercase font-bold tracking-wider text-primary">Ética &amp; Autoria</span>
+<h4 class="font-display text-xl font-semibold text-on-surface">Direitos Intelectuais</h4>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+                Todos os apontamentos submetidos pela tua conta permanecem sob a tua autoria intelectual, cedendo apenas licença comunitária não-exclusiva para consulta pelos teus colegas.
+              </p>
+<div class="pt-2 border-t border-[#e2e8e5] text-[11px] text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+<span>Estudo consciente e colaborativo sem violação de copyright institucional.</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl p-6 border border-[#e2e8e5] shadow-xs space-y-4">
+<div class="flex items-center justify-between">
+<h4 class="font-display text-lg font-semibold text-on-surface">Preferências de Leitura</h4>
+<span class="material-symbols-outlined text-secondary">accessibility</span>
+</div>
+<div class="space-y-2 text-xs">
+<label class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
+<span>Modo Alto Contraste em Diagramas</span>
+<input checked="" class="w-4 h-4 accent-primary-container rounded cursor-pointer" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
+<span>Redução de Movimento e Transições</span>
+<input checked="" class="w-4 h-4 accent-primary-container rounded cursor-pointer" type="checkbox"/>
+</label>
+</div>
+<button class="w-full py-2 rounded-lg bg-surface-container hover:bg-surface-dim text-xs font-semibold text-on-surface text-center transition-colors" type="button">
+                Guardar preferências
+              </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- ==================== MODAL DE CONFIRMAÇÃO DE REMOÇÃO ==================== -->
+<div aria-labelledby="deleteModalTitle" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm p-4" id="deleteModal" role="dialog">
+<div class="bg-surface-container-lowest max-w-md w-full rounded-2xl p-6 border border-[#e2e8e5] shadow-2xl space-y-4">
+<div class="w-12 h-12 rounded-full bg-error-container text-error flex items-center justify-center">
+<span class="material-symbols-outlined text-[24px]">delete_forever</span>
+</div>
+<div>
+<h3 class="font-display text-xl font-semibold text-on-surface" id="deleteModalTitle">Apagar este apontamento?</h3>
+<p class="text-xs text-on-surface-variant mt-1">Esta ação é irreversível e o documento deixará de estar disponível para a comunidade.</p>
+</div>
+<div class="p-3 bg-surface-container-low rounded-xl">
+<span class="text-[10px] uppercase font-bold text-on-surface-variant tracking-wider">Documento:</span>
+<p class="text-sm font-semibold text-on-surface truncate mt-0.5" id="deleteModalDocTitle"></p>
+</div>
+<div class="flex items-center justify-end gap-3 pt-2">
+<button class="px-4 py-2 rounded-xl bg-surface-container text-xs font-semibold text-on-surface hover:bg-surface-dim transition-colors" data-action="cancel-delete" type="button">
+          Cancelar
+        </button>
+<button class="px-4 py-2 rounded-xl bg-error hover:bg-on-error-container text-white text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-sm" data-action="confirm-delete" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+<span>Sim, apagar</span>
+</button>
+</div>
+</div>
+</div>
+<!-- ==================== MODAL DE PRÉ-VISUALIZAÇÃO DE DOCUMENTO ==================== -->
+<div aria-labelledby="previewDocTitle" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4" id="previewModal" role="dialog">
+<div class="bg-surface-container-lowest max-w-3xl w-full h-[80vh] rounded-2xl border border-[#e2e8e5] flex flex-col shadow-2xl overflow-hidden">
+<!-- Topo Modal -->
+<div class="h-14 px-6 bg-surface-container-low flex items-center justify-between border-b border-[#e2e8e5]">
+<div class="flex items-center gap-2 truncate">
+<span class="material-symbols-outlined text-secondary text-[20px]">description</span>
+<span class="font-title-md text-sm font-semibold text-on-surface truncate" id="previewDocTitle"></span>
+</div>
+<button aria-label="Fechar pré-visualização" class="p-1 rounded-lg text-on-surface-variant hover:text-error transition-colors" data-action="close-preview" type="button">
+<span class="material-symbols-outlined text-[22px]">close</span>
+</button>
+</div>
+<!-- Conteúdo Simulado -->
+<div class="flex-1 overflow-y-auto p-6 bg-surface-container/30 flex justify-center">
+<div class="bg-surface-container-lowest w-full max-w-xl min-h-[500px] rounded-xl border border-[#e2e8e5] shadow-xs p-8 space-y-4">
+<div class="h-6 w-3/4 bg-surface-container rounded"></div>
+<div class="h-3 w-1/3 bg-surface-container-high rounded mb-4"></div>
+<div class="space-y-2">
+<div class="h-3 w-full bg-surface-container-low rounded"></div>
+<div class="h-3 w-full bg-surface-container-low rounded"></div>
+<div class="h-3 w-4/5 bg-surface-container-low rounded"></div>
+</div>
+<div class="h-40 w-full bg-emerald-50/50 border border-emerald-200/60 rounded-xl flex flex-col items-center justify-center text-emerald-800">
+<span class="material-symbols-outlined text-[36px]">schema</span>
+<span class="text-xs font-semibold mt-1">Visualização do Apontamento Académico</span>
+</div>
+<div class="space-y-2">
+<div class="h-3 w-full bg-surface-container-low rounded"></div>
+<div class="h-3 w-5/6 bg-surface-container-low rounded"></div>
+</div>
+</div>
+</div>
+<!-- Rodapé Modal -->
+<div class="h-10 px-6 bg-surface-container-low border-t border-[#e2e8e5] flex items-center justify-between text-xs text-on-surface-variant">
+<span>exe.cuTIva • Visualizador Acessível</span>
+<button class="hover:text-on-surface font-semibold flex items-center gap-1" data-action="download-document" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span> Descarregar PDF
+        </button>
+</div>
+</div>
+</div>
+<!-- ==================== 4. RODAPÉ INSTITUCIONAL WCAG AAA (100% UNIFORME) ==================== -->
+
+<!-- ==================== SCRIPTS & CONTROLADORES INTERATIVOS ==================== -->
+
+<script src="../js/auth.js"></script><script src="../js/services/accountService.js"></script><script src="../js/services/notesService.js"></script><script src="../js/myAccount.js?v=20261119-5"></script></body></html>

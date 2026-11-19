@@ -1,0 +1,80 @@
+
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Accessible focus rings */
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid #f26e5e !important;
+      outline-offset: 2px !important;
+    }
+
+    /* OpenDyslexic Theme Mode */
+    body.font-dyslexic, body.font-dyslexic * {
+      font-family: 'OpenDyslexic', 'DM Sans', sans-serif !important;
+    }
+
+    /* High Contrast / Color Blind Accessible Palette */
+    [data-theme="colorblind"] {
+      --tw-bg-opacity: 1;
+      filter: contrast(1.15) saturate(1.1);
+    }
+    [data-theme="dark"] body {
+      background-color: #0d1513 !important;
+      color: #e5f2ed !important;
+    }
+    [data-theme="dark"] .bg-surface-container-lowest {
+      background-color: #15221e !important;
+    }
+    [data-theme="dark"] .bg-surface-container-low {
+      background-color: #1a2a26 !important;
+    }
+    [data-theme="dark"] .bg-surface-container {
+      background-color: #1f332e !important;
+    }
+    [data-theme="dark"] .text-on-surface {
+      color: #f1fcf8 !important;
+    }
+    [data-theme="dark"] .text-on-surface-variant {
+      color: #a4bab2 !important;
+    }
+    [data-theme="dark"] .border-outline-variant\/30,
+    [data-theme="dark"] .border-[#e2e8e5] {
+      border-color: #273e38 !important;
+    }
+  
+
+
+/* Estilo extraído para my-account-inline-001. */
+.my-account-inline-001 {
+    display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 10px; white-space: nowrap !important
+}
+
+
+/* Estilo extraído para my-account-inline-002. */
+.my-account-inline-002 {
+    color:#f26e5e; font-weight:800
+}
+
+
+/* Estilo extraído para my-account-inline-003. */
+.my-account-inline-003 {
+    font-variation-settings: 'FILL' 1
+}
+
+
+.my-account-text-large {
+    font-size: 112.5%;
+}
+
+#apontamentos{scroll-margin-top:88px}
+.account-section-anchor{display:block;height:0;scroll-margin-top:88px}

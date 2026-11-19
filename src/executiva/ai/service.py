@@ -54,6 +54,14 @@ class AIAccessibilityService:
             data = response.json()
 
 
+        except requests.exceptions.HTTPError as exc:
+            try:
+                detail = exc.response.json().get("error", "") if exc.response else ""
+            except (AttributeError, ValueError):
+                detail = ""
+            if "model" in detail.lower() and "not found" in detail.lower():
+                return f"Erro: O modelo '{self.model}' não está instalado no Ollama."
+            return AImessages.ERROR_OLLAMA_DOWN
         except requests.exceptions.RequestException:
             return AImessages.ERROR_OLLAMA_DOWN
         except ValueError:

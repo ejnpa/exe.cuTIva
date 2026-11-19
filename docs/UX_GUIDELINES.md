@@ -9,7 +9,7 @@ Estas diretrizes servem para alterações futuras ao frontend HTML/CSS/JavaScrip
 - Há traduções PT-PT/EN, tema claro/escuro e opções de leitura (tamanho, espaçamento, alinhamento, OpenDyslexic).
 - Algumas páginas apresentam estados de carregamento/erro/vazio, mas o tratamento não é uniforme.
 - O formulário de contactos não envia; apresenta uma mensagem de indisponibilidade e limpa os campos.
-- A página `frontend/html/library.html` está vazia apesar de existir uma ação de guardar artefactos.
+- A biblioteca apresenta apontamentos do próprio utilizador e resumos/áudios associados à biblioteca. Vídeos, transcrições, coleções, progresso de estudo e métricas de armazenamento ainda não têm suporte nos endpoints existentes.
 - Os menus e o modal não gerem completamente o foco por teclado. Alguns campos de pesquisa removem o outline sem estado `focus-visible` equivalente.
 - A experiência responsiva tem breakpoints existentes, mas a grelha com mínimo de 320 px pode exceder ecrãs estreitos.
 
@@ -56,7 +56,7 @@ Estas diretrizes servem para alterações futuras ao frontend HTML/CSS/JavaScrip
 
 | Proposta | Decisão necessária |
 |---|---|
-| Completar a biblioteca | Confirmar quais tipos de itens devem aparecer (resumos, áudio, originais), organização, ações permitidas e API/contrato FastAPI. |
+| Ampliar a biblioteca para vídeos, transcrições, coleções, progresso ou gestão de armazenamento | Definir os tipos e ações pretendidos e os contratos FastAPI necessários. A página atual limita-se a apontamentos, resumos e áudio já suportados. |
 | Ativar contactos | Confirmar se deve ser criado um endpoint FastAPI e qual destino/processo recebe as mensagens. Até decisão, não fingir que o envio foi concluído. |
 | Estado de autenticação partilhado | Confirmar se `localStorage` permanece apenas como indicação visual ou se se pretende uma revisão do fluxo de sessão/cookie; qualquer mudança de contrato exige decisão. |
 | Mensagens/estados de acessibilidade | Não exige aprovação para correções de foco e anúncios consistentes, desde que não alterem fluxos de negócio. |

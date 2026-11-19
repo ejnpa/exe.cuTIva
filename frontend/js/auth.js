@@ -11,25 +11,3 @@ async function logout() {
     }
 }
 
-function renderAuthArea() {
-    const area = document.getElementById('area-auth');
-    if (!area) return;
-    
-    const user = getCurrentUser();
-    
-    // As etiquetas data-i18n agora vêm embutidas no código injetado!
-    area.innerHTML = user
-        ? `<a class="home-login" href="../html/myNotes.html" data-i18n="menu-lateral-meus">Os meus apontamentos</a>
-           <a class="home-signup" href="../html/upload.html" data-i18n="upload-titulo">Partilhar material</a>
-           <button class="auth-logout home-login" style="background:none; border:none; cursor:pointer;" type="button" data-i18n="btn-sair">Sair</button>`
-        : `<a class="home-login" href="../html/login.html" data-i18n="btn-entrar">Entrar</a>
-           <a class="home-signup" href="../html/register.html" data-i18n="btn-criar-conta">Criar conta</a>`;
-           
-    area.querySelector('.auth-logout')?.addEventListener('click', logout);
-    
-    // Pede ao dicionário global para traduzir estes botões novos de imediato
-    if (window.AppLanguage) {
-        window.AppLanguage.applyToHTML();
-    }
-}
-

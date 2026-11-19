@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     
     storage_connection_string: str
     ollama_url: str = "http://100.89.13.43:11434"
+    ollama_vision_model: str = "qwen2.5vl:7b"
     database_url: str = "sqlite:///./database.db"
     secret_key: str
     generated_cache_ttl_days: int = 7

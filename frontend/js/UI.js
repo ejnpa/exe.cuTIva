@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sideMenu = document.getElementById('side-menu');
     const backdrop = document.getElementById('menu-backdrop');
     
-    if (menuButton && sideMenu) {
+    if (menuButton && sideMenu && !sideMenu.hasAttribute('data-shared-component')) {
         const setMenuState = (isOpen) => {
             sideMenu.classList.toggle('is-open', isOpen);
             backdrop.classList.toggle('is-open', isOpen);
