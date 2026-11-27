@@ -12,7 +12,11 @@ from fastapi import HTTPException, UploadFile
 from executiva.ai.vision_ocr import VisionOCRService
 from executiva.core.config import settings
 from executiva.notes.processors.image_extractor import generate_pdf_thumbnail_bytes
-from executiva.notes.processors.text_extractor import extract_text_from_file, extract_pdf_for_ocr
+from executiva.notes.processors.text_extractor import (
+    extract_text_from_file,
+    extract_pdf_for_ocr,
+    validate_pdf_limits,
+)
 from executiva.notes.repository import NotesRepository
 
 
@@ -68,6 +72,20 @@ class NoteService:
                 status_code=400,
                 detail="O conteúdo não corresponde a um PDF válido."
             )
+        if extension == ".pdf":
+            try:
+                validate_pdf_limits(
+                    file_bytes,
+                    max_pages=settings.max_pdf_pages,
+                    max_pdf_page_dimension=settings.max_pdf_page_dimension,
+                )
+            except HTTPException:
+                raise
+            except Exception as exc:
+                raise HTTPException(
+                    status_code=400,
+                    detail="O ficheiro PDF não pode ser processado.",
+                ) from exc
         if extension == ".png" and not file_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
             raise HTTPException(
                 status_code=400,
@@ -78,38 +96,34 @@ class NoteService:
         safe_filename = f"{new_id}_{original_name.replace(' ', '_')}"
 
 
-        file_url = self.storage.upload_files_to_storage(
-            file_bytes,
-            safe_filename
-        )
+        file_url = None
         thumbnail_url = None
         thumbnail_name = None
-        thumb_bytes = generate_pdf_thumbnail_bytes(
-            file_bytes,
-            safe_filename
-        )
-
-        if thumb_bytes:
-            thumb_filename = f"thumb_{safe_filename}.png"
-            thumbnail_name = thumb_filename
-            thumbnail_url = self.storage.upload_files_to_storage(
-                thumb_bytes,
-                thumb_filename
+        try:
+            file_url = self.storage.upload_files_to_storage(file_bytes, safe_filename)
+            thumb_bytes = generate_pdf_thumbnail_bytes(
+                file_bytes,
+                safe_filename,
+                max_page_dimension=settings.max_pdf_page_dimension,
             )
 
-        note_data = {
-            "id": new_id,
-            "title": title,
-            "school": school,
-            "course": course,
-            "year": year,
-            "subject": subject,
-            "author": author_email,
-            "file_url": file_url,
-            "thumbnail_url": thumbnail_url
-        }
-
-        try:
+            if thumb_bytes:
+                thumbnail_name = f"thumb_{safe_filename}.png"
+                thumbnail_url = self.storage.upload_files_to_storage(
+                    thumb_bytes,
+                    thumbnail_name,
+                )
+            note_data = {
+                "id": new_id,
+                "title": title,
+                "school": school,
+                "course": course,
+                "year": year,
+                "subject": subject,
+                "author": author_email,
+                "file_url": file_url,
+                "thumbnail_url": thumbnail_url,
+            }
             return self.repo.create(note_data)
         except Exception:
             # Evita deixar ficheiros órfãos se a gravação da base de dados falhar.
@@ -187,7 +201,11 @@ class NoteService:
                     file_bytes,
                     analyze_all_pages=include_visual_descriptions,
                     include_image_pages=True,
+                    max_pages=settings.max_pdf_pages,
+                    max_pdf_page_dimension=settings.max_pdf_page_dimension,
                 )
+            except HTTPException:
+                raise
             except Exception as exc:
                 raise HTTPException(
                     status_code=422,
@@ -466,10 +484,13 @@ class NoteService:
 
     def get_filtered_notes(
             self,
-            school: str| None = None,
-            course: str | None = None,
-            year: str | None= None,
-            subject: str | None= None
+            school = None,
+            course = None,
+            year = None,
+            subject = None,
+            *,
+            limit: int = 25,
+            offset: int = 0,
     ) -> list[dict]:
         """Encaminha os filtros académicos para o repositório e devolve os apontamentos correspondentes.
         """
@@ -477,13 +498,20 @@ class NoteService:
             school = school,
             course = course,
             year = year,
-            subject = subject
+            subject = subject,
+            limit=limit,
+            offset=offset,
         )
 
-    def get_my_notes(self, author_email: str, current_user_id: int) -> list[dict]:
+    def get_my_notes(self,
+                     author_email: str,
+                     current_user_id: int,
+                     *,
+                     limit: int=25,
+                     offset:int=0) -> list[dict]:
         """Devolve os apontamentos do email do utilizador atual, incluindo o estado dos gostos desse utilizador.
         """
-        return self.repo.get_by_author(author_email, current_user_id)
+        return self.repo.get_by_author(author_email, current_user_id, limit=limit, offset=offset)
 
     def get_note_by_id(self, note_id: str):
         """Delega no repositório a procura de um apontamento pelo identificador.
@@ -556,9 +584,15 @@ class NoteService:
         self.repo.add_like(note_id, user_id)
         return {"liked": True, "likes_count": self.repo.count_likes(note_id)}
 
-    def get_liked_note(self, user_id: int) -> list[dict]:
+    def get_liked_note(
+        self,
+        user_id: int,
+        *,
+        limit: int = 25,
+        offset: int = 0,
+    ) -> list[dict]:
         """Devolve os apontamentos visíveis de que o utilizador gostou."""
-        return self.repo.get_liked_by_user(user_id)
+        return self.repo.get_liked_by_user(user_id, limit=limit, offset=offset)
 
 
     def delete_like(self, note_id: str, user_id: int) -> dict:

@@ -1,5 +1,6 @@
 import asyncio
 from typing import Literal
+
 from urllib.parse import quote, unquote
 
 from fastapi import (
@@ -10,7 +11,8 @@ from fastapi import (
     Form,
     Response,
     UploadFile,
-    status
+    status,
+    Query
 )
 from executiva.core.dependencies import (
     get_generated_artifact_service,
@@ -45,11 +47,13 @@ def list_notes(
     course:str | None=None,
     year:str | None=None,
     subject:str | None=None,
+    limit:int = Query(default=25, ge=1, le=100),
+    offset:int = Query(default=0, ge=0),
     service: NoteService = Depends(get_notes_service)
 ):
     """Devolve os apontamentos que correspondem aos filtros académicos recebidos como parâmetros de consulta.
     """
-    return service.get_filtered_notes(school, course, year, subject)
+    return service.get_filtered_notes(school, course, year, subject, limit=limit, offset=offset)
 
 @router.post("/upload")
 def upload_file(
@@ -69,18 +73,33 @@ def upload_file(
 
 
 @router.get("/me", response_model=list[NotePublic])
-def list_my_notes(service: NoteService = Depends(get_notes_service),
-                  current_user: User = Depends(get_current_user)):
+def list_my_notes(
+        service: NoteService = Depends(get_notes_service),
+        current_user: User = Depends(get_current_user),
+        limit:int = Query(default=25, ge=1, le=100),
+        offset:int = Query(default=0, ge=0)
+        ):
     """Devolve apenas os apontamentos de quem fez o login"""
-    return service.get_my_notes(current_user.email, current_user.id)
+    return service.get_my_notes(
+        current_user.email,
+        current_user.id,
+        limit=limit,
+        offset=offset
+    )
 
 @router.get("/liked", response_model=list[NotePublic])
 def list_liked_notes(
         service: NoteService = Depends(get_notes_service),
-        current_user: User = Depends(get_current_user)
+        current_user: User = Depends(get_current_user),
+        limit:int = Query(default=25, ge=1, le=100),
+        offset:int  = Query(default=0, ge=0)
 ):
 
-    return service.get_liked_note(current_user.id)
+    return service.get_liked_note(
+        current_user.id,
+        limit=limit,
+        offset=offset
+    )
 @router.get("/{note_id}")
 def get_note_details(
         note_id: str, service: NoteService = Depends(get_notes_service)

@@ -1,8 +1,8 @@
-from jinja2.nodes import List
+
 from sqlalchemy import func
 from sqlalchemy.orm import Session, selectinload
-
 from executiva.notes.models import Notes, NoteLike
+
 
 
 class NotesRepository:
@@ -64,10 +64,25 @@ class NotesRepository:
         """
         return self.db.query(Notes).filter(Notes.id == note_id).first()
 
-    def get_by_author(self, author_email: str, current_user_id: int | None = None):
+    def get_by_author(
+            self,
+            author_email: str,
+            current_user_id: int | None = None,
+            *,
+            limit:int = 25,
+            offset:int = 0,
+    ):
         """Obtém os apontamentos de um autor e formata-os.
         """
-        notes= self.db.query(Notes).filter(Notes.author == author_email).all()
+        notes= (
+            self.db.query(Notes)
+            .options(selectinload(Notes.like_list))
+            .filter(Notes.author == author_email)
+            .order_by(Notes.id)
+            .offset(offset)
+            .limit(limit)
+            .all()
+        )
         return self._format_notes(notes, current_user_id)
 
     def get_all_with_filters(
@@ -76,7 +91,10 @@ class NotesRepository:
             course: str | None = None,
             year: str | None= None,
             subject: str | None = None,
-            current_user_id: int | None= None
+            current_user_id: int | None= None,
+            *,
+            limit:int = 25,
+            offset:int = 0,
     ) -> list[dict]:
 
         """Constrói uma consulta de apontamentos aplicando apenas os filtros preenchidos. Os valores especiais Todos e Todas são tratados como ausência de filtro; o resultado é formatado para a API.
@@ -90,7 +108,16 @@ class NotesRepository:
             query = query.filter(Notes.year == year)
         if subject and subject != "Todas":
             query = query.filter(Notes.subject == subject)
-        return self._format_notes(query.all(), current_user_id)
+
+        notes = (
+            query.options(selectinload(Notes.like_list))
+            .order_by(Notes.id)
+            .offset(offset)
+            .limit(limit)
+            .all()
+        )
+
+        return self._format_notes(notes, current_user_id)
 
     def add_like(self, note_id: str, user_id: int) -> None:
         """Regista o gosto do utilizador, se ainda não existir."""
@@ -131,7 +158,13 @@ class NotesRepository:
         )
         return count if count is not None else 0
 
-    def get_liked_by_user(self, user_id: int) -> list[dict]:
+    def get_liked_by_user(
+            self,
+            user_id: int,
+            *,
+            limit:int =25,
+            offset:int = 0,
+    ) -> list[dict]:
         notes = (
             self.db.query(Notes)
             .options(selectinload(Notes.like_list))
@@ -140,7 +173,9 @@ class NotesRepository:
                 NoteLike.user_id == user_id,
                 Notes.visibility_status == "visible",
             )
-            .order_by(Notes.title.asc())
+            .order_by(Notes.title.asc(), Notes.id.asc())
+            .offset(offset)
+            .limit(limit)
             .all()
         )
         return self._format_notes(notes, current_user_id=user_id)

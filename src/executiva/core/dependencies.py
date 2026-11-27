@@ -1,4 +1,4 @@
-from fastapi import Depends
+from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
 from executiva.ai.service import AIAccessibilityService
@@ -10,16 +10,17 @@ from executiva.core.config import settings
 from executiva.db.session import get_db
 from executiva.notes.repository import NotesRepository
 from executiva.notes.service import NoteService
-from executiva.storage.factory import get_storage_provider
 from executiva.ai.google_vision_ocr import GoogleVisionOCRService
 
+def get_storage(request:Request):
+    return request.app.state.storage
 
 def get_notes_service(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    storage = Depends(get_storage),
 ) -> NoteService:
     """Cria o serviço de apontamentos com acesso à base de dados e armazenamento."""
     repository = NotesRepository(db)
-    storage = get_storage_provider()
 
     external_vision_ocr = (
         GoogleVisionOCRService()
@@ -40,7 +41,8 @@ def get_notes_service(
 
 
 def get_generated_artifact_service(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    storage = Depends(get_storage),
 ) -> GeneratedArtifactService:
     """Cria o serviço de artefactos com acesso à base de dados e ao armazenamento."""
     ttl_days = settings.generated_cache_ttl_days
@@ -51,7 +53,7 @@ def get_generated_artifact_service(
 
     return GeneratedArtifactService(
         cache=cache,
-        storage=get_storage_provider(),
+        storage=storage,
         ai_service=AIAccessibilityService(),
         audio_service=AudioService(),
         ttl_days=ttl_days,

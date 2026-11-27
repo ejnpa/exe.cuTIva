@@ -1,6 +1,9 @@
 import io
 import os
+from fastapi import HTTPException
 from importlib import import_module
+
+from starlette import status
 
 try:
     pdfium = import_module("pypdfium2")
@@ -28,20 +31,41 @@ def _extract_pdf(file_bytes: bytes) -> str:
         print(f"[DEBUG EXTRACTOR ERRO] Falha ao ler PDF: {e}")
         return ""    
 
-def _extract_docx(file_bytes: bytes) -> str:
-    """Abre um documento DOCX em memória e junta o texto dos parágrafos, separado por mudanças de linha.
-    """
-    if not docx:
-        return ""
-    doc = docx.Document(io.BytesIO(file_bytes))
-    return  "\n".join([paragraph.text for paragraph in doc.paragraphs]).strip()
+
 
 
 SUPPORTED_EXTRACTORS = {
     ".pdf": _extract_pdf,
-    ".docx": _extract_docx
 }    
 
+
+def validate_pdf_limits(
+    file_bytes: bytes,
+    *,
+    max_pages: int,
+    max_pdf_page_dimension: float,
+) -> None:
+    """Valida páginas e dimensões sem renderizar o documento."""
+    if not pdfium:
+        return
+
+    pdf = pdfium.PdfDocument(file_bytes)
+    try:
+        if len(pdf) > max_pages:
+            raise HTTPException(
+                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                detail="O PDF excede o número máximo de páginas.",
+            )
+        for page in pdf:
+            width, height = page.get_size()
+            page_dimension = max(float(width), float(height))
+            if page_dimension > max_pdf_page_dimension:
+                raise HTTPException(
+                    status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                    detail="Uma página do PDF excede as dimensões permitidas.",
+                )
+    finally:
+        pdf.close()
 
 
 def extract_text_from_file(file_bytes: bytes, filename: str) -> str:
@@ -65,16 +89,33 @@ def extract_pdf_for_ocr(
         min_text_chars: int = 80,
         analyze_all_pages: bool = False,
         include_image_pages: bool = False,
+        max_pages: int = 100,
+        max_pdf_page_dimension: float = 1440,
 ) -> list[tuple[str, bytes | None]]:
     """Devolve (texto extraído, PNG ou None) por página, pela ordem do PDF."""
     if not pdfium:
         return []
     pdf = pdfium.PdfDocument(file_bytes)
-    pages = []
+    results = []
 
     try:
+        if len(pdf) > max_pages:
+            raise HTTPException(
+                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                detail="O PDF excede o número máximo de páginas."
+            )
         for page in pdf:
+            width, height = page.get_size()
+            page_dimension = max(float(width), float(height))
+            if page_dimension > max_pdf_page_dimension:
+                raise HTTPException(
+                    status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                    detail="Uma página do PDF excede as dimensões permitidas."
+                )
             page_text = page.get_textpage().get_text_range().strip()
+
+            # Renderizar apenas a página atual quando necessário.
+            image_png = None
 
             has_embedded_images = False
             if include_image_pages:
@@ -86,7 +127,7 @@ def extract_pdf_for_ocr(
                 or len(page_text) < min_text_chars
                 or (include_image_pages and has_embedded_images)
             )
-            image_png = None
+
 
             if should_render:
                 # 150 DPI: 150 píxeis por polegada / 72 pontos por polegada.
@@ -96,12 +137,12 @@ def extract_pdf_for_ocr(
                 image.save(buffer, format="PNG")
                 image_png = buffer.getvalue()
 
-            pages.append((page_text, image_png))
+            results.append((page_text, image_png))
 
     finally:
         pdf.close()
 
-    return pages
+    return results
 
 
 
