@@ -4,8 +4,8 @@
  */
 const notesService = {
     /** Devolve os apontamentos públicos usados no catálogo de exploração. */
-    async getPublic(){
-        const response = await fetch(`${API_BASE_URL}/notes/`);
+    async getPublic(signal){
+        const response = await fetch(`${API_BASE_URL}/notes/`, {signal});
         if (!response.ok) throw new Error(`A API respondeu com HTTP ${response.status}.`);
         return response.json();
     },
@@ -57,34 +57,47 @@ const notesService = {
         return response.json();
     },
 
-    /** Devolve o texto extraído de um apontamento para o leitor acessível. */
-    async read(noteId, signal){
+    /** Gera ou reutiliza na cache do backend o áudio Edge TTS do apontamento. */
+    async generateAudio(noteId, options = {}, signal){
         const safeNoteId = encodeURIComponent(noteId);
-        const response = await fetch(`${API_BASE_URL}/notes/${safeNoteId}/read`, {
+        const response = await fetch(`${API_BASE_URL}/notes/${safeNoteId}/audio`, {
+            method: 'POST',
             credentials: 'include',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({audio_type: 'original', ...options}),
             signal
         });
+
         if (!response.ok) {
             let detail = `A API respondeu com HTTP ${response.status}.`;
             try {
                 const payload = await response.json();
                 if (typeof payload.detail === 'string') detail = payload.detail;
             } catch {
-                // Conserva o código HTTP se a resposta não tiver JSON.
+                // Conserva o código HTTP quando a resposta não contém JSON.
             }
             throw new Error(detail);
         }
-        return response.json();
+
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.toLowerCase().includes('audio/mpeg')) {
+            throw new Error('A API não devolveu um ficheiro de áudio MP3.');
+        }
+        const audio = await response.blob();
+        if (!audio.size) throw new Error('A API devolveu um ficheiro de áudio vazio.');
+        return audio;
     },
 
      /**
      * Pede à API a versão adaptada do apontamento.
      */
-    async adapt(noteId, signal){
+    async adapt(noteId, options = {}, signal){
         const safeNoteId = encodeURIComponent(noteId)
         const response = await fetch(`${API_BASE_URL}/notes/${safeNoteId}/adapt`, {
-             method: 'GET', 
+             method: 'POST',
              credentials: 'include',
+             headers: {'Content-Type': 'application/json'},
+             body: JSON.stringify(options),
              signal
         });
 
@@ -108,38 +121,9 @@ const notesService = {
         return pdf;
     },
 
-      /**
-     * Constrói o endereço para obter o áudio do apontamento.
-     */
-    getAudioUrl(noteId, type = 'original'){
-        const safeNoteId = encodeURIComponent(noteId)
-        const params = new URLSearchParams({audio_type: type})
-        return `${API_BASE_URL}/notes/${encodeURIComponent(safeNoteId)}/audio?${params}`;
-    },
-
-    /** Gera ou obtém o áudio e devolve o ficheiro para o leitor do modal. */
-    async getAudio(noteId, type = 'adapted', signal){
-        const response = await fetch(this.getAudioUrl(noteId, type), {
-            credentials: 'include',
-            signal
-        });
-        if (!response.ok) {
-            let detail = `A API respondeu com HTTP ${response.status}.`;
-            try {
-                const payload = await response.json();
-                if (typeof payload.detail === 'string') detail = payload.detail;
-            } catch {
-                // Mantém o código HTTP quando a resposta não contém JSON.
-            }
-            throw new Error(detail);
-        }
-        const contentType = response.headers.get('content-type') || '';
-        if (!contentType.toLowerCase().startsWith('audio/')) {
-            throw new Error('A API não devolveu um ficheiro de áudio.');
-        }
-        const audio = await response.blob();
-        if (!audio.size) throw new Error('A API devolveu um ficheiro de áudio vazio.');
-        return audio;
+    /** Constrói o endereço do áudio já guardado na biblioteca do utilizador. */
+    getSavedAudioUrl(artifactId){
+        return `${API_BASE_URL}/library/audio/${encodeURIComponent(artifactId)}`;
     },
 
     /**
@@ -174,12 +158,15 @@ const notesService = {
     /**
      * Guarda um artefacto na biblioteca do utilizador.
      */
-    async saveArtifact(noteId, kind, variant ){
+    async saveArtifact(noteId, artifact, legacyVariant){
+    const details = typeof artifact === 'string'
+        ? {kind: artifact, variant: legacyVariant}
+        : artifact;
     const response = await fetch(`${API_BASE_URL}/library/save`, {
         method: 'POST',
         credentials: 'include',
         headers: {'Content-Type': 'application/json' },
-        body: JSON.stringify({note_id: noteId, kind, variant})
+        body: JSON.stringify({note_id: noteId, ...details})
     });
 
 

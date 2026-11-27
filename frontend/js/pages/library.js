@@ -26,6 +26,32 @@ document.addEventListener('DOMContentLoaded', () => {
     grid.replaceChildren();
     if (resultsMessage) resultsMessage.textContent = libraryText('library-loading', 'A carregar a biblioteca…');
 
+    grid.addEventListener('click', event => {
+        const cardElement = event.target.closest('.library-item-card[data-summary-preview="true"]');
+        if (!cardElement) return;
+        const card = page.cards.find(item => String(item.artifact?.id) === cardElement.dataset.artifactId);
+        if (!card) return;
+        const note = card.note || page.notes.find(item => String(item.id) === String(card.artifact?.note_id)) || {
+            id: card.artifact?.note_id,
+            title: card.artifact?.note_title || card.title,
+        };
+        if (!note.id || !card.artifact?.result_text) return;
+        cardElement.dataset.documentTitle = note.title || card.title || '';
+        cardElement.dataset.documentSubject = note.subject || '';
+        cardElement.dataset.documentCourse = note.course || '';
+        cardElement.dataset.documentYear = note.year || '';
+        cardElement.dataset.documentSchool = note.school || '';
+        document.dispatchEvent(new CustomEvent('document-viewer:open-saved-summary', {
+            detail: { note, artifact: card.artifact, trigger: cardElement },
+        }));
+    });
+    grid.addEventListener('keydown', event => {
+        const card = event.target.closest('.library-item-card[role="button"]');
+        if (!card || !['Enter', ' '].includes(event.key)) return;
+        event.preventDefault();
+        card.click();
+    });
+
     document.querySelectorAll('.filter-tab').forEach(button => {
         button.addEventListener('click', () => {
             page.filter = button.dataset.filter || 'all';
@@ -79,7 +105,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initializeViewToggle(grid);
     initializeReadingShortcut();
-    initializeUploadModal();
+    document.addEventListener('library:artifact-saved', () => { void loadLibrary(); });
+    document.addEventListener('shared:note-uploaded', () => { void loadLibrary(); });
     void loadLibrary();
 
     async function loadLibrary() {
@@ -197,6 +224,19 @@ document.addEventListener('DOMContentLoaded', () => {
         article.dataset.type = card.type;
         article.dataset.course = card.note?.course || '';
         article.dataset.title = card.title;
+        if (card.type === 'pdf') {
+            article.dataset.documentId = card.note.id;
+            article.dataset.documentTitle = card.title;
+            article.dataset.documentSubject = card.note.subject || '';
+            article.dataset.documentCourse = card.note.course || '';
+            article.dataset.documentYear = card.note.year || '';
+            article.dataset.documentSchool = card.note.school || '';
+            makeCardKeyboardOpenable(article, libraryText('library-open-pdf', 'Abrir apontamento'));
+        } else if (card.type === 'resumo') {
+            article.dataset.summaryPreview = 'true';
+            article.dataset.artifactId = String(card.artifact.id);
+            makeCardKeyboardOpenable(article, libraryText('library-open-summary', 'Abrir resumo'));
+        }
 
         const typeLabel = card.type === 'pdf'
             ? libraryText('library-type-pdf', 'Apontamento PDF')
@@ -220,13 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (metadata.textContent) article.append(metadata);
 
         if (card.type === 'pdf') {
-            const openButton = document.createElement('button');
-            openButton.className = 'library-item-action';
-            openButton.type = 'button';
-            openButton.dataset.documentId = card.note.id;
-            openButton.dataset.documentTitle = card.title;
-            openButton.textContent = libraryText('library-open-pdf', 'Abrir apontamento');
-            article.append(openButton);
+            article.append(createOpenHint());
         } else if (card.type === 'audio') {
             const audio = document.createElement('audio');
             audio.className = 'library-item-audio';
@@ -234,7 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
             audio.preload = 'none';
             audio.setAttribute('aria-label', `${libraryText('library-type-audio', 'Áudio')}: ${card.title}`);
             const source = document.createElement('source');
-            source.src = notesService.getAudioUrl(card.artifact.note_id, card.artifact.variant);
+            source.src = notesService.getSavedAudioUrl(card.artifact.id);
             source.type = 'audio/mpeg';
             audio.append(source);
             article.append(audio);
@@ -242,9 +276,35 @@ document.addEventListener('DOMContentLoaded', () => {
             const summary = document.createElement('p');
             summary.className = 'library-item-summary';
             summary.textContent = card.artifact.result_text || libraryText('library-summary-empty', 'Resumo sem texto disponível.');
-            article.append(summary);
+            if (card.note) {
+                const likeStat = document.createElement('span');
+                likeStat.className = 'library-item-like-stat';
+                likeStat.setAttribute('aria-label', `${libraryText('library-likes-count', 'Gostos')}: ${Number(card.note.likes) || 0}`);
+                const likeIcon = document.createElement('span');
+                likeIcon.className = 'material-symbols-outlined';
+                likeIcon.setAttribute('aria-hidden', 'true');
+                likeIcon.textContent = 'thumb_up';
+                const likeCount = document.createElement('span');
+                likeCount.textContent = String(Number(card.note.likes) || 0);
+                likeStat.append(likeIcon, likeCount);
+                article.append(likeStat);
+            }
+            article.append(summary, createOpenHint());
         }
         return article;
+    }
+
+    function makeCardKeyboardOpenable(article, actionLabel) {
+        article.setAttribute('role', 'button');
+        article.setAttribute('tabindex', '0');
+        article.setAttribute('aria-label', `${actionLabel}: ${article.dataset.title}`);
+    }
+
+    function createOpenHint() {
+        const hint = document.createElement('p');
+        hint.className = 'library-item-open-hint';
+        hint.textContent = libraryText('library-card-open-hint', 'Seleciona para visualizar');
+        return hint;
     }
 
     function getSavedTime(card) {
@@ -300,75 +360,6 @@ function initializeReadingShortcut() {
     });
     const existingToggle = document.getElementById('chk-dyslexic');
     if (existingToggle) button.setAttribute('aria-pressed', String(existingToggle.checked));
-}
-
-function initializeUploadModal() {
-    const opener = document.getElementById('btn-open-upload-modal');
-    const backdrop = document.getElementById('upload-modal-backdrop');
-    const modal = document.getElementById('upload-modal');
-    const closeButtons = [
-        document.getElementById('close-upload-modal-btn'),
-        document.getElementById('cancel-upload-btn'),
-        document.getElementById('confirm-upload-btn'),
-    ].filter(Boolean);
-    if (!opener || !backdrop || !modal) return;
-
-    let previousFocus = null;
-    let previousOverflow = '';
-    let siblingInertState = [];
-    function setOpen(open) {
-        backdrop.classList.toggle('is-open', open);
-        backdrop.setAttribute('aria-hidden', String(!open));
-        modal.setAttribute('aria-hidden', String(!open));
-        modal.inert = !open;
-        document.body.classList.toggle('modal-open', open);
-        if (open) {
-            previousFocus = document.activeElement;
-            previousOverflow = document.body.style.overflow;
-            siblingInertState = [...backdrop.parentElement.children]
-                .filter(element => element !== backdrop)
-                .map(element => [element, element.inert]);
-            siblingInertState.forEach(([element]) => { element.inert = true; });
-            document.body.style.overflow = 'hidden';
-            closeButtons[0]?.focus();
-        } else {
-            siblingInertState.forEach(([element, wasInert]) => { element.inert = wasInert; });
-            siblingInertState = [];
-            document.body.style.overflow = previousOverflow;
-            if (previousFocus instanceof HTMLElement) previousFocus.focus();
-        }
-    }
-
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-labelledby', modal.querySelector('h2')?.id || 'library-upload-title');
-    const title = modal.querySelector('h2');
-    if (title && !title.id) title.id = 'library-upload-title';
-    modal.inert = true;
-    opener.addEventListener('click', () => setOpen(true));
-    closeButtons.forEach(button => button.addEventListener('click', () => setOpen(false)));
-    backdrop.addEventListener('click', event => {
-        if (event.target === backdrop) setOpen(false);
-    });
-    document.addEventListener('keydown', event => {
-        if (!backdrop.classList.contains('is-open')) return;
-        if (event.key === 'Escape') {
-            setOpen(false);
-            return;
-        }
-        if (event.key !== 'Tab') return;
-        const focusable = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]')];
-        if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-        }
-    });
 }
 
 function libraryText(key, fallback) {

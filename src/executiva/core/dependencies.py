@@ -11,6 +11,7 @@ from executiva.db.session import get_db
 from executiva.notes.repository import NotesRepository
 from executiva.notes.service import NoteService
 from executiva.storage.factory import get_storage_provider
+from executiva.ai.google_vision_ocr import GoogleVisionOCRService
 
 
 def get_notes_service(
@@ -19,10 +20,22 @@ def get_notes_service(
     """Cria o serviço de apontamentos com acesso à base de dados e armazenamento."""
     repository = NotesRepository(db)
     storage = get_storage_provider()
+
+    external_vision_ocr = (
+        GoogleVisionOCRService()
+        if settings.google_vision_enabled
+        else None
+    )
+    ocr_cache = GeneratedCacheRepository(
+        db=db,
+        ttl_days=settings.generated_cache_ttl_days,
+    )
     return NoteService(
         repo=repository,
         storage=storage,
         vision_ocr=VisionOCRService(),
+        external_vision_ocr=external_vision_ocr,
+        ocr_cache=ocr_cache,
     )
 
 

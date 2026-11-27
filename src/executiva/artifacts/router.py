@@ -1,6 +1,6 @@
 
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 
 
 from executiva.core.dependencies import (
@@ -36,36 +36,60 @@ async def save_artifact(
     note = notes.get_note_by_id(request.note_id)
     if note is None:
         raise HTTPException(status_code=404, detail="Apontamento não encontrado")
-    if note.author != current_user.email:
-        raise HTTPException(
-            status_code=403,
-            detail="Não tem permissão para guardar artefactos deste apontamento"
-        )
-    read_text = notes.read_note_content
-    if request.kind == "summary" or request.variant == "adapted":
-        read_text = getattr(
-            notes,
-            "read_note_content_without_ocr",
-            notes.read_note_content,
-        )
-    note_data = read_text(request.note_id)
-    if note_data is None or not note_data.get("content"):
+
+    # O visualizador envia a chave do áudio que o utilizador acabou de ouvir.
+    # Associa essa entrada à biblioteca sem repetir extração, resumo ou TTS.
+    if request.kind == "audio" and request.cache_key:
+        cached = artifacts.cache.get(request.cache_key)
+        if (
+            cached is None
+            or cached.note_id != request.note_id
+            or cached.kind != "audio"
+            or cached.variant != request.variant
+            or not cached.blob_name
+        ):
+            raise HTTPException(
+                status_code=404,
+                detail="O áudio preparado já não está disponível.",
+            )
+
+        try:
+            artifacts.cache.pin(current_user.id, request.cache_key)
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        return SavedArtifactResponse(message="Guardado na Biblioteca")
+
+    note_data = notes.read_note_content(
+        request.note_id,
+        include_visual_descriptions=request.include_visual_descriptions,
+        allow_external_ocr=request.allow_external_ocr,
+    )
+
+    content = note_data.get("content") if note_data else None
+    if not isinstance(content, str) or not content.strip():
         raise HTTPException(
             status_code=404,
-            detail="Não foi possível obter o conteúdo do apontamento"
+            detail="Não foi possivel extrair texto do apontamento.",
         )
+
     try:
         if request.kind == 'summary':
             _, cache_key = artifacts.get_or_create_summary(
                 request.note_id,
-                note_data["content"]
+                note_data["content"],
+                profile=request.profile,
+                output_language=request.output_language,
+                length=request.length,
             )
         else:
-            text_to_read = note_data["content"]
+            text_to_read = content
             if request.variant == "adapted":
                 text_to_read, _ = artifacts.get_or_create_summary(
                     request.note_id,
-                    note_data["content"]
+                    content,
+                    profile = request.profile,
+                    output_language = request.output_language,
+                    length = request.length,
                 )
 
             _, cache_key = await artifacts.get_or_create_audio(
@@ -73,11 +97,32 @@ async def save_artifact(
                 request.variant,
                 text_to_read
             )
-        # Esta associação é feita ao utilizador autenticado, não ao autor
-        # do apontamento que serviu de origem ao artefacto.
+        # Guarda na Biblioteca do utilizador autenticado.
         artifacts.cache.pin(current_user.id, cache_key)
     except ValueError as exc:
         raise HTTPException( status_code= 404, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException( status_code= 502, detail=str(exc)) from exc
     return SavedArtifactResponse(message="Guardado na Biblioteca")
+
+@router.get("/audio/{artifact_id}")
+def get_saved_audio(
+        artifact_id: int,
+        current_user: User =Depends(get_current_user),
+        artifacts: GeneratedArtifactService = Depends(get_generated_artifact_service),
+
+):
+    saved = artifacts.cache.get_saved_audio(current_user.id, artifact_id)
+
+    if saved is None or saved.kind != "audio" or not saved.blob_name:
+        raise HTTPException(status_code=404, detail="Ficheiro não encontrado")
+
+    audio = artifacts.storage.get_cached_audio(saved.blob_name)
+    if audio is None:
+        raise HTTPException(status_code=404, detail="Ficheiro não encontrado.")
+
+    return Response(
+        content = audio,
+        media_type="audio/mpeg",
+        headers = {"Cache-Control": "private, no-store"}
+    )

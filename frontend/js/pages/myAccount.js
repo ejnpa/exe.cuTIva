@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initializeNoteActions();
     initializeModals();
     initializeLogout();
+    document.addEventListener('shared:note-uploaded', () => { void loadAccountNotes(); });
     void loadAccount();
 });
 
@@ -455,7 +456,7 @@ function renderAccountNotes() {
             const icon = document.createElement('span');
             icon.className = 'material-symbols-outlined text-[16px]';
             icon.setAttribute('aria-hidden', 'true');
-            icon.textContent = 'favorite';
+            icon.textContent = 'thumb_up';
             const count = document.createElement('span');
             count.className = 'account-note-likes-count';
             count.textContent = String(Number(note.likes) || 0);
@@ -477,7 +478,7 @@ function renderAccountNotes() {
             likeButton.dataset.noteId = String(note.id);
             likeButton.setAttribute('aria-pressed', String(Boolean(note.liked_by_user)));
             likeButton.setAttribute('aria-label', `Gostar de ${note.title || 'apontamento'}`);
-            likeButton.querySelector('.material-symbols-outlined').textContent = note.liked_by_user ? 'favorite' : 'favorite_border';
+            likeButton.querySelector('.material-symbols-outlined').textContent = note.liked_by_user ? 'thumb_up' : 'thumb_up_off_alt';
             likeButton.classList.toggle('text-primary', Boolean(note.liked_by_user));
         }
         if (deleteButton) {
@@ -523,7 +524,7 @@ async function toggleAccountNoteLike(button) {
         button.setAttribute('aria-pressed', String(note.liked_by_user));
         button.setAttribute('aria-label', `${note.liked_by_user ? 'Remover gosto de' : 'Gostar de'} ${note.title || 'apontamento'}`);
         button.classList.toggle('text-primary', note.liked_by_user);
-        button.querySelector('.material-symbols-outlined').textContent = note.liked_by_user ? 'favorite' : 'favorite_border';
+        button.querySelector('.material-symbols-outlined').textContent = note.liked_by_user ? 'thumb_up' : 'thumb_up_off_alt';
         const count = button.closest('article')?.querySelector('.account-note-likes-count');
         if (count) count.textContent = String(note.likes);
     } catch (error) {

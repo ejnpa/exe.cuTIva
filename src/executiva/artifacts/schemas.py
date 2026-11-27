@@ -7,6 +7,12 @@ class SavedArtifactRequest(BaseModel):
     note_id: str
     kind: Literal["summary", "audio"]
     variant: Literal["original", "adapted"] = "adapted"
+    profile: Literal["standard", "adhd", "dyslexia", "adhd_dyslexia"] = "adhd"
+    output_language: Literal["pt-PT", "en"] = "pt-PT"
+    length: Literal["short", "medium", "detailed"] = "medium"
+    include_visual_descriptions: bool = False
+    allow_external_ocr: bool = False
+    cache_key: str | None = None
 
 
 class SavedArtifactResponse(BaseModel):

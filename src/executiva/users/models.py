@@ -8,4 +8,5 @@ class User(Base):
     username = Column(String, nullable=False)
     email = Column(String, index=True, nullable=False)
     password = Column(String, nullable=False)
+    role = Column(String, nullable=False, default="student")
     avatar_data = Column(Text, nullable=True)

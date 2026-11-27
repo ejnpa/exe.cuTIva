@@ -163,6 +163,12 @@ class GeneratedCacheRepository:
         self.db.commit()
         return deleted_count
 
+    def get_saved_audio(self, user_id: int, artifact_id: int ) -> SavedArtifact | None:
+        return(
+            self.db.query(SavedArtifact).filter_by(id=artifact_id, user_id= user_id)
+            .first()
+        )
+
     def list_saved(self, user_id: int) -> list[SavedArtifact]:
         """Devolve os artefactos guardados pelo utilizador, do mais recente para o mais antigo."""
         return(

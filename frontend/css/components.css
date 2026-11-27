@@ -1,3 +1,30 @@
+/* Progressive page transitions for same-origin document navigation. */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: 180ms ease-out both page-fade-out;
+}
+
+::view-transition-new(root) {
+    animation: 220ms ease-out both page-fade-in;
+}
+
+@keyframes page-fade-out {
+    to { opacity: 0; }
+}
+
+@keyframes page-fade-in {
+    from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
+
 /* Shared latest header and drawer used by every HTML page. */
 @font-face {
     font-family: "OpenDyslexic";
@@ -25,6 +52,12 @@ body.spacing-wide { line-height: 1.8; letter-spacing: 0.02em; }
     --chrome-app-coral: #f26e5e;
     --chrome-app-coral-hover: #d95749;
     --chrome-app-coral-soft: #fdeeeB;
+    --chrome-app-overlay: rgba(18, 26, 23, .68);
+    --chrome-app-error: #a3312b;
+    --chrome-app-error-line: #d99a92;
+    --chrome-app-success: #17623c;
+    --chrome-app-success-line: #82b99a;
+    --chrome-modal-shadow: 0 24px 72px rgba(0, 0, 0, .24);
     --chrome-app-yellow: #fcc067;
     --chrome-app-footer-background: #121a17;
     --chrome-app-footer-text: #e8ebe7;
@@ -44,6 +77,11 @@ body.spacing-wide { line-height: 1.8; letter-spacing: 0.02em; }
     --chrome-app-coral: #f47f71;
     --chrome-app-coral-hover: #f26e5e;
     --chrome-app-coral-soft: #30211f;
+    --chrome-app-overlay: rgba(0, 0, 0, .76);
+    --chrome-app-error: #ffb4aa;
+    --chrome-app-error-line: #8c3b34;
+    --chrome-app-success: #a6e3ba;
+    --chrome-app-success-line: #3d6f4e;
     --chrome-app-yellow: #fdcb7e;
     --chrome-app-footer-background: #121a17;
     --chrome-app-footer-text: #f3f5f4;
@@ -59,11 +97,50 @@ body.spacing-wide { line-height: 1.8; letter-spacing: 0.02em; }
     --chrome-app-coral: #005ab5;
     --chrome-app-coral-hover: #003f7d;
     --chrome-app-coral-soft: #dcedfd;
+    --chrome-app-error: #7a1d18;
+    --chrome-app-error-line: #8c3b34;
+    --chrome-app-success: #155c36;
+    --chrome-app-success-line: #427458;
     --chrome-app-yellow: #d55e00;
     --chrome-app-footer-background: #000000;
     --chrome-app-footer-text: #ffffff;
     --chrome-app-footer-muted: #e5e5e5;
 }
+
+/* Shared note sharing dialog opened from the drawer on every page. */
+.share-note-backdrop[hidden] { display:none; }
+.share-note-backdrop { position:fixed; inset:0; z-index:1200; display:flex; align-items:center; justify-content:center; padding:clamp(12px,3vw,28px); background:var(--chrome-app-overlay); backdrop-filter:blur(5px); }
+.share-note-dialog { width:min(100%,680px); max-height:min(92vh,860px); overflow:auto; overscroll-behavior:contain; padding:clamp(20px,4vw,34px); border:1px solid var(--chrome-app-line); border-radius:24px; color:var(--chrome-app-ink); background:var(--chrome-app-surface); box-shadow:var(--chrome-modal-shadow); }
+.share-note-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; padding-bottom:20px; border-bottom:1px solid var(--chrome-app-line); }
+.share-note-heading p:first-child { margin:0 0 6px; color:var(--chrome-app-coral); font-size:.75rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.share-note-heading h2 { margin:0; color:var(--chrome-app-ink); font-family:var(--chrome-font-serif); font-size:clamp(1.5rem,4vw,2rem); line-height:1.2; }
+.share-note-heading p:last-child { margin:8px 0 0; color:var(--chrome-app-muted); line-height:1.5; }
+.share-note-close { flex:0 0 40px; width:40px; height:40px; border:1px solid var(--chrome-app-line); border-radius:12px; color:var(--chrome-app-muted); background:var(--chrome-app-surface-alt); font-size:1.5rem; cursor:pointer; }
+.share-note-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding-top:20px; }
+.share-note-full { grid-column:1/-1; }
+.share-note-field { min-width:0; display:flex; flex-direction:column; gap:7px; }
+.share-note-field label,.share-note-drop-title { color:var(--chrome-app-ink); font-size:.9rem; font-weight:600; }
+.share-note-field input,.share-note-field select { width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--chrome-app-line); border-radius:10px; color:var(--chrome-app-ink); background:var(--chrome-app-surface-alt); font:inherit; }
+.share-note-field select:disabled { opacity:.65; }
+.share-note-dropzone { min-width:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding:24px 16px; border:1.5px dashed var(--chrome-app-line); border-radius:16px; text-align:center; background:var(--chrome-app-surface-alt); cursor:pointer; }
+.share-note-dropzone[data-dragging="true"] { border-color:var(--chrome-app-coral); background:var(--chrome-app-coral-soft); }
+.share-note-upload-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:14px; color:var(--chrome-app-coral); background:var(--chrome-app-coral-soft); font-size:1.7rem; font-weight:700; }
+.share-note-dropzone input { max-width:100%; color:var(--chrome-app-ink); font:inherit; }
+.share-note-help { color:var(--chrome-app-muted); font-size:.82rem; line-height:1.4; }
+.share-note-status { grid-column:1/-1; margin:0; padding:10px 12px; border:1px solid var(--chrome-app-line); border-radius:10px; color:var(--chrome-app-muted); background:var(--chrome-app-surface-alt); }
+.share-note-status[hidden] { display:none; }
+.share-note-status[data-state="error"] { color:var(--chrome-app-error); border-color:var(--chrome-app-error-line); }
+.share-note-status[data-state="success"] { color:var(--chrome-app-success); border-color:var(--chrome-app-success-line); }
+.share-note-actions { display:flex; justify-content:flex-end; gap:10px; padding-top:4px; }
+.share-note-cancel,.share-note-submit { min-height:44px; padding:10px 16px; border:1px solid var(--chrome-app-line); border-radius:10px; font:inherit; font-weight:600; cursor:pointer; }
+.share-note-cancel { color:var(--chrome-app-ink); background:var(--chrome-app-surface-alt); }
+.share-note-submit { border-color:var(--chrome-app-coral); color:#fff; background:var(--chrome-app-coral); }
+.share-note-submit:hover:not(:disabled) { background:var(--chrome-app-coral-hover); }
+.share-note-submit:disabled { cursor:not-allowed; opacity:.58; }
+.share-note-dialog :focus-visible { outline:3px solid var(--chrome-app-coral); outline-offset:2px; }
+body.share-note-open { overflow:hidden; }
+@media(max-width:520px) { .share-note-form { grid-template-columns:minmax(0,1fr); } }
+@media(prefers-reduced-motion:reduce) { .share-note-backdrop { scroll-behavior:auto; } }
 /* Top Header with Hamburger and Brand */
         .site-header {
             position: sticky;
@@ -432,7 +509,7 @@ body.spacing-wide { line-height: 1.8; letter-spacing: 0.02em; }
 .dashboard-inline-014 {
     display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 9999px; font-size: 0.84rem; font-weight: 600; color: #f1fcf8; cursor: pointer; transition: 0.2s
 }
-.dashboard-inline-015 {
+.language-current-flag {
     font-size: 0.95rem; line-height: 1
 }
 .dashboard-inline-016 {
@@ -441,11 +518,23 @@ body.spacing-wide { line-height: 1.8; letter-spacing: 0.02em; }
 .dashboard-inline-017 {
     display: none; position: absolute; top: calc(100% + 6px); right: 0; background: var(--chrome-app-surface); border: 1px solid var(--chrome-app-line); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.18); padding: 6px; min-width: 130px; z-index: 1000
 }
-.dashboard-inline-018 {
-    display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: transparent; font-size: 0.88rem; font-weight: 600; color: var(--chrome-app-ink); border-radius: 8px; cursor: pointer
+.language-option {
+    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px 12px; border: 1px solid transparent; background: transparent; font-size: 0.88rem; font-weight: 500; color: var(--chrome-app-muted); border-radius: 8px; cursor: pointer
 }
-.dashboard-inline-019 {
-    display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: transparent; font-size: 0.88rem; font-weight: 500; color: var(--chrome-app-muted); border-radius: 8px; cursor: pointer
+.language-option:hover {
+    background: var(--chrome-app-surface-alt); color: var(--chrome-app-ink)
+}
+.language-option:focus-visible {
+    outline: 2px solid var(--chrome-app-coral); outline-offset: -2px
+}
+.language-option.is-active {
+    background: var(--chrome-app-coral-soft); color: var(--chrome-app-ink); font-weight: 700
+}
+.language-option.is-active::after {
+    content: "✓"; margin-left: auto; color: var(--chrome-app-coral-hover); font-weight: 700
+}
+.language-flag {
+    display: inline-block; width: 1.25rem; flex: 0 0 1.25rem; text-align: center; font-size: 1.05rem; line-height: 1
 }
 .dashboard-inline-020 {
     display: flex; align-items: center; gap: 10px
@@ -561,7 +650,20 @@ body.spacing-wide { line-height: 1.8; letter-spacing: 0.02em; }
     font-weight:700;
     text-decoration:none;
 }
-.app-footer .app-brand span { color:var(--chrome-app-coral); }
+.app-footer .app-brand > span {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:34px;
+    height:34px;
+    flex:0 0 34px;
+    border-radius:50%;
+    color:#fff;
+    background:var(--chrome-app-coral);
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:1rem;
+    line-height:1;
+}
 .app-footer-main p { margin:14px 0 0; color:var(--chrome-app-footer-muted); line-height:1.65; }
 .app-footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:11px; }
 .app-footer-links h2 { margin:0 0 5px; color:var(--chrome-app-coral); font-size:.76rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }

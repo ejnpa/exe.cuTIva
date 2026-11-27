@@ -26,7 +26,7 @@ Não há no código uma gestão de escolas/instituições por conta, grupos de e
 - Consulta do perfil autenticado e atualização do nome, avatar e palavra-passe. A palavra-passe atual é exigida quando se define uma nova.
 - O avatar é limitado no backend a PNG, JPEG ou WebP até 1,5 MB, com verificação da assinatura do ficheiro, e é devolvido como data URL.
 
-**Ficheiros principais:** `frontend/html/login.html`, `register.html`, `profile.html`; `frontend/js/profile.js`, `auth.js`, `components.js`; `src/executiva/users/` e `src/executiva/core/security.py`.
+**Ficheiros principais:** `frontend/html/login.html`, `register.html`, `profile.html`; `frontend/js/profile.js`, `frontend/js/core/auth.js`, `frontend/js/components/components.js`; `src/executiva/users/` e `src/executiva/core/security.py`.
 
 ### Estrutura académica
 
@@ -34,7 +34,7 @@ Não há no código uma gestão de escolas/instituições por conta, grupos de e
 - O formulário de upload usa essa árvore para ativar sucessivamente os selects de escola, curso, ano e disciplina.
 - A estrutura é carregada de `src/executiva/academic_structure/data.json`; não é uma gestão editável pela interface.
 
-**Ficheiros principais:** `frontend/js/cascade.js`, `frontend/js/services/notesService.js`, `src/executiva/academic_structure/`.
+**Ficheiros principais:** `frontend/js/components/cascade.js`, `frontend/js/services/notesService.js`, `src/executiva/academic_structure/`.
 
 ### Apontamentos e ficheiros
 
@@ -46,7 +46,7 @@ Não há no código uma gestão de escolas/instituições por conta, grupos de e
 - O autor pode apagar os próprios apontamentos. O backend impede apagar apontamentos de outro autor.
 - O detalhe público devolve metadados, URL da visualização e, se existir, URL de miniatura.
 
-**Ficheiros principais:** `frontend/html/upload.html`, `subjects.html`, `myNotes.html`; `frontend/js/myNotes.js`, `frontend/js/services/notesService.js`; `src/executiva/notes/` e `src/executiva/storage/`.
+**Ficheiros principais:** `frontend/html/upload.html`, `subjects.html`, `myNotes.html`; `frontend/js/pages/myNotes.js`, `frontend/js/services/notesService.js`; `src/executiva/notes/` e `src/executiva/storage/`.
 
 ### Pesquisa e descoberta
 
@@ -72,7 +72,7 @@ Não há no código uma gestão de escolas/instituições por conta, grupos de e
 - O áudio é sintetizado em MP3 através de Edge TTS, com a voz `pt-PT-RaquelNeural`.
 - Resumos e áudio são reutilizados em cache. O prazo de cache predefinido é sete dias; itens guardados ficam preservados enquanto estiverem associados à biblioteca.
 
-**Ficheiros principais:** `frontend/js/documentViewer.js`, `frontend/js/services/notesService.js`; `src/executiva/notes/processors/`, `src/executiva/ai/`, `src/executiva/audio/`, `src/executiva/artifacts/`.
+**Ficheiros principais:** `frontend/js/components/documentViewer.js`, `frontend/js/services/notesService.js`; `src/executiva/notes/processors/`, `src/executiva/ai/`, `src/executiva/audio/`, `src/executiva/artifacts/`.
 
 ### Armazenamento e persistência
 
@@ -94,7 +94,7 @@ A interface usa o nome de utilizador em `localStorage` para apresentar opções 
 
 ## 4. Páginas e percursos de navegação
 
-As páginas estáticas são servidas pelo Nginx a partir de `/html/`. O cabeçalho e o rodapé são inseridos por `frontend/js/components.js` nas páginas que carregam esse script.
+As páginas estáticas são servidas pelo Nginx a partir de `/html/`. O cabeçalho e o rodapé são inseridos por `frontend/js/components/components.js` nas páginas que carregam esse script.
 
 | Página | Conteúdo e percurso implementados | Estado observado |
 |---|---|---|
@@ -168,24 +168,24 @@ A reutilização é feita com funções de template e classes CSS, não com Web 
 
 | Componente | Localização | Reutilização |
 |---|---|---|
-| Cabeçalho, navegação, seletor de idioma, perfil e menu lateral | `frontend/js/components.js` | HTML inserido no início do body. Inclui tema e preferências de leitura. |
-| Rodapé | `frontend/js/components.js` | HTML inserido no fim do body. |
+| Cabeçalho, navegação, seletor de idioma, perfil e menu lateral | `frontend/js/components/components.js` | HTML inserido no início do body. Inclui tema e preferências de leitura. |
+| Rodapé | `frontend/js/components/components.js` | HTML inserido no fim do body. |
 | Botão primário e formulário base | `frontend/css/style.css` (`.app-primary-button`, `.app-form`) | Login, registo, contacto e perfil; upload tem classes e estilos próprios. |
 | Cartão de autenticação | `.auth-card` | Login e registo. |
 | Cartão de recurso e cartão pessoal | `.resource-card`, `.card-estudo` | Explorar e apontamentos pessoais; partilham algumas regras CSS. |
 | Cartões de categoria | `.subject-card` e variantes | Página inicial. |
-| Alertas/toasts | `frontend/js/UI.js` (`window.showAlerts`) | Mensagens de operação em várias páginas. |
-| Modal de documento | `frontend/js/documentViewer.js`, `.document-modal*` | Original, resumo, áudio e ação de guardar. |
-| Selects académicos dependentes | `frontend/js/cascade.js` | Upload de apontamento. |
+| Alertas/toasts | `frontend/js/core/UI.js` (`window.showAlerts`) | Mensagens de operação em várias páginas. |
+| Modal de documento | `frontend/js/components/documentViewer.js`, `.document-modal*` | Original, resumo, áudio e ação de guardar. |
+| Selects académicos dependentes | `frontend/js/components/cascade.js` | Upload de apontamento. |
 | Editor de perfil | `.profile-*`, `frontend/js/profile.js` | Página de perfil. |
 
-O cabeçalho atual monta ações de autenticação em `components.js`; `auth.js` fornece `getCurrentUser()` e centraliza `logout()`. `renderAuthArea()` foi removida por não ter chamadas.
+O cabeçalho atual monta ações de autenticação em `frontend/js/components/components.js`; `frontend/js/core/auth.js` fornece `getCurrentUser()` e centraliza `logout()`. `renderAuthArea()` foi removida por não ter chamadas.
 
 ## 9. Comunicação entre frontend e endpoints FastAPI
 
 ### Transporte e configuração
 
-- `frontend/js/config.js` define `API_BASE_URL` como `${window.location.origin}/api`.
+- `frontend/js/core/config.js` define `API_BASE_URL` como `${window.location.origin}/api`.
 - Em execução atrás do Nginx, o browser faz pedidos same-origin a `/api/...`; `nginx/nginx.conf` encaminha `/api/` para o serviço FastAPI.
 - O FastAPI agrupa routers de utilizadores (`/api/auth`), apontamentos (`/api/notes`) e biblioteca (`/api/library`).
 - Pedidos autenticados usam o cookie `access_token`; os `fetch` principais especificam `credentials: 'include'`. O cookie é `HttpOnly`, portanto o JavaScript não lê o JWT.
@@ -198,14 +198,14 @@ O cabeçalho atual monta ações de autenticação em `components.js`; `auth.js`
 | `POST /api/auth/login` | Validar credenciais e emitir cookie | `login.html`; formulário (`username`, `password`); devolve mensagem e nome. |
 | `GET /api/auth/me` | Obter perfil atual | `profile.js`; requer cookie válido. |
 | `PATCH /api/auth/me` | Atualizar nome, palavra-passe e/ou avatar | `profile.js`; multipart; requer cookie. |
-| `POST /api/auth/logout` | Apagar cookie de sessão | `auth.js`, chamado por `components.js` e pela página inicial; requer pedido ao mesmo serviço. |
-| `GET /api/notes/structure` | Obter hierarquia académica | `notesService.getStructure()` usado por `cascade.js`. |
+| `POST /api/auth/logout` | Apagar cookie de sessão | `frontend/js/core/auth.js`, chamado por `frontend/js/components/components.js` e pela página inicial; requer pedido ao mesmo serviço. |
+| `GET /api/notes/structure` | Obter hierarquia académica | `notesService.getStructure()` usado por `frontend/js/components/cascade.js`. |
 | `GET /api/notes/` | Listar materiais e aplicar filtros académicos de query | `subjects.html` usa a rota sem filtros e faz pesquisa local. |
 | `POST /api/notes/upload` | Carregar material e metadados | `upload.html`; multipart; exige sessão. |
-| `GET /api/notes/me` | Listar materiais do utilizador atual | `notesService.getAll()` em `myNotes.js`; exige sessão. |
+| `GET /api/notes/me` | Listar materiais do utilizador atual | `notesService.getAll()` em `frontend/js/pages/myNotes.js`; exige sessão. |
 | `GET /api/notes/{id}` | Devolver metadados de um material | Serviço JavaScript tem `getById()`, sem uso encontrado no frontend. |
 | `GET /api/notes/{id}/read` | Extrair/devolver conteúdo textual | Sem uso encontrado; exige sessão. |
-| `GET /api/notes/{id}/view` | Devolver ficheiro inline | `documentViewer.js` via `iframe`; sem exigência de sessão no router atual. |
+| `GET /api/notes/{id}/view` | Devolver ficheiro inline | `frontend/js/components/documentViewer.js` via `iframe`; sem exigência de sessão no router atual. |
 | `GET /api/notes/{id}/thumbnail` | Devolver miniatura | Usado como `img src` nos cartões; sem exigência de sessão no router atual. |
 | `GET /api/notes/{id}/download` | Devolver ficheiro como anexo | Sem uso encontrado no frontend; exige sessão. |
 | `DELETE /api/notes/{id}` | Eliminar apontamento | `notesService.delete()`; exige sessão e autoria. |
@@ -214,7 +214,7 @@ O cabeçalho atual monta ações de autenticação em `components.js`; `auth.js`
 | `POST /api/notes/{id}/like` | Registar gosto | `notesService.setLike()`; exige sessão. |
 | `DELETE /api/notes/{id}/like` | Remover gosto | `notesService.setLike()`; exige sessão. |
 | `POST /api/library/save` | Gerar/reutilizar e associar resumo/áudio à biblioteca | `notesService.saveArtifact()`; exige sessão e, no router atual, que o apontamento seja do próprio utilizador. |
-| `GET /api/library` | Listar artefactos guardados pelo utilizador | `notesService.getLibrary()` em `library.js`; exige sessão. |
+| `GET /api/library` | Listar artefactos guardados pelo utilizador | `notesService.getLibrary()` em `frontend/js/pages/library.js`; exige sessão. |
 
 Não foi encontrado endpoint de contacto nem endpoint para remover artefactos guardados da biblioteca.
 

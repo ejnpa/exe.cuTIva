@@ -63,6 +63,8 @@ def extract_text_from_file(file_bytes: bytes, filename: str) -> str:
 def extract_pdf_for_ocr(
         file_bytes: bytes,
         min_text_chars: int = 80,
+        analyze_all_pages: bool = False,
+        include_image_pages: bool = False,
 ) -> list[tuple[str, bytes | None]]:
     """Devolve (texto extraído, PNG ou None) por página, pela ordem do PDF."""
     if not pdfium:
@@ -73,11 +75,22 @@ def extract_pdf_for_ocr(
     try:
         for page in pdf:
             page_text = page.get_textpage().get_text_range().strip()
+
+            has_embedded_images = False
+            if include_image_pages:
+                img_type = pdfium.raw.FPDF_PAGEOBJ_IMAGE
+                has_embedded_images = any(page.get_objects(filter=[img_type]))
+
+            should_render = (
+                analyze_all_pages
+                or len(page_text) < min_text_chars
+                or (include_image_pages and has_embedded_images)
+            )
             image_png = None
 
-            if len(page_text) < min_text_chars:
-                # 300 DPI: 300 píxeis por polegada / 72 pontos por polegada.
-                rendered_page = page.render(scale=300 / 72)
+            if should_render:
+                # 150 DPI: 150 píxeis por polegada / 72 pontos por polegada.
+                rendered_page = page.render(scale=150 / 72)
                 image = rendered_page.to_pil()
                 buffer = io.BytesIO()
                 image.save(buffer, format="PNG")

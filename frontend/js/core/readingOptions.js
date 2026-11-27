@@ -8,6 +8,7 @@
 
     const storageKey = `exe-them:${encodeURIComponent(preferences)}` ;
 
+    // TODO: Rever OpenDyslexic e identificar três fontes de leitura amplamente usadas com evidência de legibilidade antes de propor alternativas.
     const defaults = {
         size: 'normal',
         spacing: 'normal',

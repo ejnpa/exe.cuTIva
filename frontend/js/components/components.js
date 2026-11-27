@@ -18,7 +18,7 @@ function renderHeader() {
 function renderDashboardChrome() {
     return `
 <!-- Top Navigation Header -->
-<header class="site-header home-header dashboard-inline-001"><div class="container header-container dashboard-inline-002"><div class="header-left dashboard-inline-003"><a aria-label="exe.cuTIva, página inicial" class="home-brand brand-logo dashboard-inline-006" href="dashboard.html"><span aria-hidden="true" class="brand-mark dashboard-inline-007">e.</span><span class="brand-name dashboard-inline-008">exe.cu<span class="brand-highlight dashboard-inline-009">TI</span>va</span></a></div><nav aria-label="Navegação principal" class="home-nav dashboard-inline-010"><a class="header-nav-link dashboard-inline-011" href="subjects.html" data-i18n="menu-explorar">Explorar</a><a class="header-nav-link dashboard-inline-011" href="dashboard.html#como-funciona" data-i18n="menu-como-funciona">Como funciona</a><a class="header-nav-link dashboard-inline-011" href="contacts.html" data-i18n="menu-contactos">Contactos</a></nav><div class="header-right header-actions dashboard-inline-012"><div class="language-picker dashboard-inline-013"><button aria-controls="language-menu" aria-expanded="false" class="language-toggle dashboard-inline-014" id="language-toggle" type="button"><span aria-hidden="true" class="dashboard-inline-015">🌐</span><span id="selected-language">PT</span><span aria-hidden="true" class="dashboard-inline-016">▼</span></button><div class="language-menu dashboard-inline-017" id="language-menu" role="menu"><button class="language-option dashboard-inline-018" data-label="PT" data-language="pt-PT" role="menuitem" type="button">Português</button><button class="language-option dashboard-inline-019" data-label="EN" data-language="en" role="menuitem" type="button">English</button></div></div><button aria-label="Abrir menu do perfil" aria-controls="side-menu" aria-expanded="false" class="header-avatar-toggle" id="header-avatar-toggle" type="button"><span class="header-avatar-fallback" aria-hidden="true">e.</span></button><div class="home-auth dashboard-inline-020"><a class="home-login dashboard-inline-021" href="/html/login.html" data-i18n="btn-entrar">Entrar</a><a class="home-signup dashboard-inline-022" href="/html/register.html" data-i18n="btn-criar-conta">Criar conta</a></div></div></div></header>
+<header class="site-header home-header dashboard-inline-001"><div class="container header-container dashboard-inline-002"><div class="header-left dashboard-inline-003"><a aria-label="exe.cuTIva, página inicial" class="home-brand brand-logo dashboard-inline-006" href="dashboard.html"><span aria-hidden="true" class="brand-mark dashboard-inline-007">e.</span><span class="brand-name dashboard-inline-008">exe.cu<span class="brand-highlight dashboard-inline-009">TI</span>va</span></a></div><nav aria-label="Navegação principal" class="home-nav dashboard-inline-010"><a class="header-nav-link dashboard-inline-011" href="subjects.html" data-i18n="menu-explorar">Explorar</a><a class="header-nav-link dashboard-inline-011" href="dashboard.html#como-funciona" data-i18n="menu-como-funciona">Como funciona</a><a class="header-nav-link dashboard-inline-011" href="contacts.html" data-i18n="menu-contactos">Contactos</a></nav><div class="header-right header-actions dashboard-inline-012"><div class="language-picker dashboard-inline-013"><button aria-controls="language-menu" aria-expanded="false" class="language-toggle dashboard-inline-014" id="language-toggle" type="button"><span aria-hidden="true" class="language-current-flag" id="selected-language-flag">🇵🇹</span><span id="selected-language">PT</span><span aria-hidden="true" class="dashboard-inline-016">▼</span></button><div class="language-menu dashboard-inline-017" id="language-menu" role="menu"><button aria-checked="false" class="language-option" data-label="PT" data-language="pt-PT" role="menuitemradio" type="button"><span aria-hidden="true" class="language-flag">🇵🇹</span><span>Português</span></button><button aria-checked="false" class="language-option" data-label="EN" data-language="en" role="menuitemradio" type="button"><span aria-hidden="true" class="language-flag">🇬🇧</span><span>English</span></button></div></div><button aria-label="Abrir menu do perfil" aria-controls="side-menu" aria-expanded="false" class="header-avatar-toggle" id="header-avatar-toggle" type="button"><span class="header-avatar-fallback" aria-hidden="true">e.</span></button><div class="home-auth dashboard-inline-020"><a class="home-login dashboard-inline-021" href="/html/login.html" data-i18n="btn-entrar">Entrar</a><a class="home-signup dashboard-inline-022" href="/html/register.html" data-i18n="btn-criar-conta">Criar conta</a></div></div></div></header>
 <!-- Drawer Lateral: Navegação, Avatar, Acessibilidade e Seletor de 3 Temas (Claro, Escuro, Daltónico) -->
 <div aria-hidden="true" class="drawer-overlay" id="drawer-overlay"></div>
 <aside aria-hidden="true" aria-label="Menu principal e definições" class="drawer-menu" id="side-menu" data-shared-component="chrome">
@@ -31,7 +31,7 @@ function renderDashboardChrome() {
 <!-- Links Principais de Navegação -->
 <nav aria-label="Navegação do site" class="drawer-nav"><a aria-current="page" class="active dashboard-inline-030" href="dashboard.html"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span data-i18n="menu-lateral-inicio">Página Inicial</span></a>
 <a href="subjects.html"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line></svg><span data-i18n="menu-lateral-explorar">Explorar Materiais</span></a>
-<a class="dashboard-inline-031" href="upload.html"><svg fill="none" stroke="#F26E5E" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg><span data-i18n="menu-lateral-partilhar">Partilhar Apontamento</span><span class="dashboard-inline-032">+ Novo</span></a>
+<a class="dashboard-inline-031" href="#share-note-dialog" data-open-share-note-modal><svg fill="none" stroke="#F26E5E" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg><span data-i18n="menu-lateral-partilhar">Partilhar Apontamento</span><span class="dashboard-inline-032">+ Novo</span></a>
 <div class="dashboard-inline-033">A Minha Biblioteca</div>
 <a href="library.html"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"></path><path d="M4 5.5v16M8 7h8M8 11h8"></path></svg><span data-i18n="menu-lateral-biblioteca">A Minha Biblioteca</span></a>
 <a class="dashboard-inline-034" href="myAccount.html#apontamentos"><div class="dashboard-inline-035"><svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg><span data-i18n="menu-lateral-meus">Os Meus Apontamentos</span></div><span aria-live="polite" class="dashboard-inline-036" id="shared-note-count" hidden></span></a>
@@ -67,6 +67,177 @@ function renderDashboardChrome() {
     `;
 }
 
+function renderShareNoteModal() {
+    return `<div class="share-note-backdrop" id="share-note-backdrop" hidden>
+      <section class="share-note-dialog" id="share-note-dialog" role="dialog" aria-modal="true" aria-labelledby="share-note-title" tabindex="-1">
+        <header class="share-note-heading"><div><p data-i18n="share-modal-eyebrow">Comunidade exe.cuTIva</p><h2 id="share-note-title" data-i18n="share-modal-title">Partilhar apontamento</h2><p data-i18n="share-modal-description">Adiciona os dados do apontamento para o partilhar com outros estudantes.</p></div><button class="share-note-close" type="button" data-close-share-note aria-label="Fechar janela">×</button></header>
+        <form class="share-note-form" id="share-note-form" data-academic-cascade>
+          <p class="share-note-status" data-academic-status role="status" aria-live="polite" hidden></p>
+          <div class="share-note-field share-note-full"><label for="share-note-title-field" data-i18n="label-titulo">Título</label><input id="share-note-title-field" name="title" type="text" required placeholder="Ex.: Resumo de Redes — Capítulo 1" data-i18n="upload-title-placeholder"></div>
+          <div class="share-note-field"><label for="share-note-school" data-i18n="label-escola">Escola superior</label><select id="share-note-school" name="school" data-academic-field="school" required disabled><option value="" data-i18n="opt-escola">Seleciona a escola…</option></select></div>
+          <div class="share-note-field"><label for="share-note-course" data-i18n="label-curso">Curso</label><select id="share-note-course" name="course" data-academic-field="course" required disabled><option value="" data-i18n="opt-curso">Seleciona primeiro uma escola…</option></select></div>
+          <div class="share-note-field"><label for="share-note-year" data-i18n="label-ano">Ano letivo</label><select id="share-note-year" name="year" data-academic-field="year" required disabled><option value="" data-i18n="opt-ano">Seleciona primeiro um curso…</option></select></div>
+          <div class="share-note-field"><label for="share-note-subject" data-i18n="label-disciplina">Disciplina</label><select id="share-note-subject" name="subject" data-academic-field="subject" required disabled><option value="" data-i18n="opt-disciplina">Seleciona primeiro o ano…</option></select></div>
+          <label class="share-note-dropzone share-note-full" for="share-note-file" id="share-note-dropzone"><span class="share-note-upload-icon" aria-hidden="true">↑</span><span class="share-note-drop-title" data-i18n="label-ficheiro">Ficheiro PDF ou PNG</span><input id="share-note-file" name="file" type="file" accept=".pdf,.png,application/pdf,image/png" aria-describedby="share-note-file-help" required><span class="share-note-help" id="share-note-file-help" data-i18n="upload-file-types">Formatos aceites: PDF e PNG.</span><span class="share-note-help" data-i18n="share-modal-drop-hint">Arrasta o ficheiro para esta área ou seleciona-o.</span></label>
+          <p class="share-note-status" id="share-note-feedback" role="status" aria-live="polite" hidden></p>
+          <footer class="share-note-actions share-note-full"><button class="share-note-cancel" type="button" data-close-share-note data-i18n="library-modal-cancel">Cancelar</button><button class="share-note-submit" type="submit" disabled><span data-i18n="btn-submeter">Submeter apontamento</span></button></footer>
+        </form>
+      </section>
+    </div>`;
+}
+
+function loadShareNoteDependency(src) {
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error(`Não foi possível carregar ${src}.`));
+        document.head.appendChild(script);
+    });
+}
+
+function initializeSharedShareNoteModal() {
+    let openRequested = false;
+    document.addEventListener('click', event => {
+        const trigger = event.target.closest('[data-open-share-note-modal]');
+        if (!trigger) return;
+        event.preventDefault();
+        openRequested = true;
+        window.openShareNoteModal?.();
+    });
+
+    const root = document.getElementById('share-note-backdrop');
+    if (!root) return;
+    if (window.AppLanguage?.get('share-modal-title') !== 'share-modal-title') {
+        window.AppLanguage?.applyToHTML();
+    }
+    const dialog = document.getElementById('share-note-dialog');
+    const form = document.getElementById('share-note-form');
+    const feedback = document.getElementById('share-note-feedback');
+    const submit = form.querySelector('[type="submit"]');
+    const submitText = submit.querySelector('span');
+    const fileInput = document.getElementById('share-note-file');
+    const dropzone = document.getElementById('share-note-dropzone');
+    let priorFocus = null;
+    let priorOverflow = '';
+    let inertSiblings = [];
+    const closeButton = root.querySelector('[data-close-share-note]');
+    const updateCloseLabel = () => closeButton.setAttribute('aria-label', window.AppLanguage?.get('share-modal-close') || 'Fechar janela');
+    updateCloseLabel();
+    document.addEventListener('app:language-ready', () => {
+        window.AppLanguage?.applyToHTML();
+        updateCloseLabel();
+    });
+
+    function setOpen(open) {
+        if (root.hidden === !open) return;
+        root.hidden = !open;
+        root.setAttribute('aria-hidden', String(!open));
+        dialog.inert = !open;
+        document.body.classList.toggle('share-note-open', open);
+        if (open) {
+            priorFocus = document.activeElement;
+            priorOverflow = document.body.style.overflow;
+            inertSiblings = [...document.body.children]
+                .filter(element => element !== root)
+                .map(element => [element, element.inert]);
+            inertSiblings.forEach(([element]) => { element.inert = true; });
+            document.body.style.overflow = 'hidden';
+            form.querySelector('input:not([disabled]), select:not([disabled]), button:not([disabled])')?.focus();
+        } else {
+            inertSiblings.forEach(([element, wasInert]) => { element.inert = wasInert; });
+            inertSiblings = [];
+            document.body.style.overflow = priorOverflow;
+            if (priorFocus instanceof HTMLElement) priorFocus.focus();
+        }
+    }
+
+    function showFeedback(message, state) {
+        feedback.textContent = message;
+        feedback.hidden = false;
+        feedback.dataset.state = state;
+        feedback.setAttribute('role', state === 'error' ? 'alert' : 'status');
+    }
+
+    window.openShareNoteModal = () => setOpen(true);
+    root.querySelectorAll('[data-close-share-note]').forEach(button => button.addEventListener('click', () => setOpen(false)));
+    root.addEventListener('click', event => { if (event.target === root) setOpen(false); });
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        feedback.hidden = true;
+        if (!form.reportValidity()) return;
+        if (typeof notesService === 'undefined' || typeof notesService.upload !== 'function') {
+            showFeedback(window.AppLanguage?.get('library-upload-error') || 'Não foi possível iniciar o envio. Atualiza a página e tenta novamente.', 'error');
+            return;
+        }
+        submit.disabled = true;
+        submit.setAttribute('aria-busy', 'true');
+        submitText.textContent = window.AppLanguage?.get('upload-sending') || 'A enviar…';
+        try {
+            await notesService.upload(new FormData(form));
+            const success = window.AppLanguage?.get('upload-success') || 'Apontamento partilhado com sucesso!';
+            showFeedback(success, 'success');
+            window.showAlerts?.(success, 'sucesso');
+            document.dispatchEvent(new CustomEvent('shared:note-uploaded'));
+            form.reset();
+            window.setTimeout(() => setOpen(false), 1000);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Não foi possível enviar o apontamento.';
+            showFeedback(message, 'error');
+        } finally {
+            submit.disabled = false;
+            submit.removeAttribute('aria-busy');
+            submitText.textContent = window.AppLanguage?.get('btn-submeter') || 'Submeter apontamento';
+        }
+    });
+
+    dropzone.addEventListener('dragover', event => { event.preventDefault(); dropzone.dataset.dragging = 'true'; });
+    dropzone.addEventListener('dragleave', event => { if (!dropzone.contains(event.relatedTarget)) delete dropzone.dataset.dragging; });
+    dropzone.addEventListener('drop', event => {
+        event.preventDefault();
+        delete dropzone.dataset.dragging;
+        const [file] = event.dataTransfer?.files || [];
+        if (!file) return;
+        if (!/\.(pdf|png)$/i.test(file.name)) {
+            showFeedback(window.AppLanguage?.get('share-modal-invalid-file') || 'Seleciona um ficheiro PDF ou PNG.', 'error');
+            return;
+        }
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        fileInput.files = transfer.files;
+        feedback.hidden = true;
+    });
+
+    document.addEventListener('keydown', event => {
+        if (root.hidden) return;
+        if (event.key === 'Escape') { setOpen(false); return; }
+        if (event.key !== 'Tab') return;
+        const focusable = [...dialog.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled])')];
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
+
+    if (openRequested) setOpen(true);
+    const academicStatus = form.querySelector('[data-academic-status]');
+    academicStatus.textContent = window.AppLanguage?.get('upload-structure-loading') || 'A carregar escolas, cursos e disciplinas…';
+    academicStatus.hidden = false;
+    academicStatus.dataset.state = 'loading';
+    Promise.resolve()
+        .then(() => typeof notesService !== 'undefined' ? undefined : loadShareNoteDependency('../js/services/notesService.js?v=20261125-2'))
+        .then(() => typeof window.initializeAcademicCascades === 'function' ? undefined : loadShareNoteDependency('../js/components/cascade.js?v=20261124-2'))
+        .then(() => window.initializeAcademicCascades?.(root))
+        .catch(error => {
+            console.error('Falha ao preparar o formulário de partilha:', error);
+            const status = form.querySelector('[data-academic-status]');
+            status.textContent = 'Não foi possível carregar os campos académicos. Atualiza a página e tenta novamente.';
+            status.hidden = false;
+            status.dataset.state = 'error';
+            submit.disabled = true;
+        });
+}
+
 /**
  * Gera o HTML partilhado do rodapé.
  */
@@ -82,7 +253,7 @@ function renderFooter() {
                 <h2 id="footer-platform-heading" data-i18n="footer-platform">Plataforma</h2>
                 <a href="dashboard.html" data-i18n="menu-lateral-inicio">Página Inicial</a>
                 <a href="subjects.html" data-i18n="menu-lateral-explorar">Explorar Materiais</a>
-                <a href="upload.html" data-i18n="menu-lateral-partilhar">Partilhar Apontamento</a>
+                <a href="#share-note-dialog" data-open-share-note-modal data-i18n="menu-lateral-partilhar">Partilhar Apontamento</a>
                 <a href="library.html" data-i18n="menu-lateral-biblioteca">A Minha Biblioteca</a>
             </nav>
             <nav class="app-footer-links" aria-labelledby="footer-account-heading">
@@ -364,6 +535,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (skipLink) skipLink.insertAdjacentHTML('afterend', renderHeader());
         else document.body.insertAdjacentHTML('afterbegin', renderHeader());
     }
+    if (!document.getElementById('share-note-backdrop')) {
+        document.body.insertAdjacentHTML('beforeend', renderShareNoteModal());
+    }
     document.dispatchEvent(new CustomEvent('shared:components-ready'));
     const currentPage = window.location.pathname.split('/').pop();
     document.querySelectorAll('.drawer-nav a[href]').forEach(link => {
@@ -375,6 +549,7 @@ document.addEventListener('DOMContentLoaded', () => {
         else link.removeAttribute('aria-current');
     });
     initializeSharedDrawer();
+    initializeSharedShareNoteModal();
     initializeSharedThemes();
     void initializeSharedAccount();
     ensureSharedFooter();
@@ -400,6 +575,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const languageToggle = languagePicker?.querySelector('.language-toggle');
     const languageMenu = languagePicker?.querySelector('.language-menu');
     const selectedLanguage = document.getElementById('selected-language');
+    const selectedLanguageFlag = document.getElementById('selected-language-flag');
+    const languageFlags = {'pt-PT': '🇵🇹', en: '🇬🇧'};
+
+    function syncLanguagePicker() {
+        const currentLanguage = window.AppLanguage?.currentLang || document.documentElement.lang;
+        const currentOption = languagePicker?.querySelector(`[data-language="${currentLanguage}"]`);
+        if (!currentOption) return;
+
+        if (selectedLanguage) {
+            selectedLanguage.textContent = currentOption.dataset.label || (currentLanguage === 'en' ? 'EN' : 'PT');
+        }
+        if (selectedLanguageFlag) {
+            selectedLanguageFlag.textContent = languageFlags[currentLanguage] || '🌐';
+        }
+        languagePicker.querySelectorAll('.language-option[data-language]').forEach(option => {
+            const isSelected = option === currentOption;
+            option.setAttribute('aria-checked', String(isSelected));
+            option.classList.toggle('is-active', isSelected);
+        });
+    }
 
     function setLanguageMenuOpen(isOpen) {
         languagePicker?.classList.toggle('is-open', isOpen);
@@ -412,6 +607,9 @@ document.addEventListener('DOMContentLoaded', () => {
     languageToggle?.addEventListener('click', () => {
         const isOpen = languageToggle.getAttribute('aria-expanded') !== 'true';
         setLanguageMenuOpen(isOpen);
+        if (isOpen) {
+            languagePicker.querySelector('[role="menuitemradio"][aria-checked="true"]')?.focus();
+        }
     });
 
     languagePicker?.querySelectorAll('.language-option[data-language], [data-language]').forEach(button => {
@@ -419,15 +617,25 @@ document.addEventListener('DOMContentLoaded', () => {
             const language = button.dataset.language;
             if (language && window.AppLanguage){
                 await window.AppLanguage.setLanguage(language);
-                if (selectedLanguage) selectedLanguage.textContent = button.dataset.label || (language === 'en' ? 'EN' : 'PT');
-                languagePicker.querySelectorAll('.language-option[data-language]').forEach(option => {
-                    const isSelected = option.dataset.language === language;
-                    option.classList.toggle('is-active', isSelected);
-                    option.setAttribute('aria-pressed', String(isSelected));
-                });
+                syncLanguagePicker();
             }
             setLanguageMenuOpen(false);
+            languageToggle?.focus();
         });
+    });
+
+    languageMenu?.addEventListener('keydown', event => {
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+        const options = [...languageMenu.querySelectorAll('[role="menuitemradio"]')];
+        if (!options.length) return;
+        const activeIndex = options.indexOf(document.activeElement);
+        const nextIndex = event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+                ? options.length - 1
+                : (activeIndex + (event.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length;
+        event.preventDefault();
+        options[nextIndex].focus();
     });
 
     if (languagePicker && languageToggle && languageMenu) {
@@ -439,17 +647,8 @@ document.addEventListener('DOMContentLoaded', () => {
             setLanguageMenuOpen(false);
             languageToggle.focus();
         });
-        const currentLanguage = window.AppLanguage?.currentLang;
-        if (currentLanguage) {
-            const currentOption = languagePicker.querySelector(`[data-language="${currentLanguage}"]`);
-            if (currentOption && selectedLanguage) {
-                selectedLanguage.textContent = currentOption.dataset.label || (currentLanguage === 'en' ? 'EN' : 'PT');
-            }
-            languagePicker.querySelectorAll('.language-option[data-language]').forEach(option => {
-                option.setAttribute('aria-pressed', String(option === currentOption));
-                option.classList.toggle('is-active', option === currentOption);
-            });
-        }
+        syncLanguagePicker();
+        document.addEventListener('app:language-ready', syncLanguagePicker);
     }
 
     const userProfile = profileToggle?.closest('.user-profile');

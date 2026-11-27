@@ -1,4 +1,5 @@
 from pydantic import BaseModel, ConfigDict
+from typing import Literal
 
 
 class NotePublic(BaseModel):
@@ -20,3 +21,14 @@ class NotePublic(BaseModel):
 class NoteContent(NotePublic):
     content: str
 
+class SummaryRequest(BaseModel):
+    # Mantém o comportamento atual do resumo por omissão.
+    profile: Literal["standard", "adhd", "dyslexia", "adhd_dyslexia"] = "adhd"
+    output_language: Literal["pt-PT", "en"] = "pt-PT"
+    length: Literal["short", "medium", "detailed"] = "medium"
+    include_visual_descriptions: bool = False
+    allow_external_ocr: bool = False
+
+
+class AudioResquest(SummaryRequest):
+    audio_type: Literal["original", "adapted"] = "adapted"

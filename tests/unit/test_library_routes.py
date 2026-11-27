@@ -23,7 +23,17 @@ class FakeNotesService:
     def get_note_by_id(self, note_id):
         return self.note if self.note and self.note.id == note_id else None
 
-    def read_note_content(self, note_id):
+    def read_note_content(
+        self,
+        note_id,
+        *,
+        include_visual_descriptions=False,
+        allow_external_ocr=False,
+    ):
+        self.read_ids.append(note_id)
+        return {"content": self.content} if self.note else None
+
+    def read_note_content_without_ocr(self, note_id):
         self.read_ids.append(note_id)
         return {"content": self.content} if self.note else None
 
@@ -43,7 +53,7 @@ class FakeArtifacts:
         self.summaries = []
         self.audios = []
 
-    def get_or_create_summary(self, note_id, content):
+    def get_or_create_summary(self, note_id, content, **options):
         if self.error:
             raise self.error
         self.summaries.append((note_id, content))
@@ -112,20 +122,19 @@ async def test_guardar_audio_adaptado_gera_resumo_antes_do_audio(
     assert artifacts.cache.pins == [(user.id, "chave-audio")]
 
 
-async def test_guardar_artefacto_de_outra_pessoa_e_proibido(
+async def test_guardar_artefacto_de_apontamento_partilhado(
     library_context, api_client
 ):
-    _, _, note, _, artifacts = library_context
-    client = api_client
-    note.author = "outra@example.pt"
+    _, user, note, _, artifacts = library_context
+    note.author = "outro@example.pt"
 
-    response = await client.post(
+    response = await api_client.post(
         "/api/library/save",
         json={"note_id": "nota-1", "kind": "summary"},
     )
 
-    assert response.status_code == 403
-    assert artifacts.cache.pins == []
+    assert response.status_code == 200
+    assert artifacts.cache.pins == [(user.id, "chave-resumo")]
 
 
 async def test_guardar_artefacto_de_nota_inexistente(library_context, api_client):

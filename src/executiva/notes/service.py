@@ -1,5 +1,8 @@
 
+import hashlib
+import logging
 import uuid
+from datetime import datetime, timedelta, timezone
 
 from pathlib import Path
 from urllib.parse import unquote
@@ -12,18 +15,25 @@ from executiva.notes.processors.image_extractor import generate_pdf_thumbnail_by
 from executiva.notes.processors.text_extractor import extract_text_from_file, extract_pdf_for_ocr
 from executiva.notes.repository import NotesRepository
 
+
+logger = logging.getLogger(__name__)
+
 class NoteService:
     def __init__(
         self,
         repo: NotesRepository,
         storage,
         vision_ocr: VisionOCRService | None = None,
+        external_vision_ocr = None,
+        ocr_cache=None,
     ):
         """Recebe o repositório de apontamentos e o fornecedor de armazenamento, que serão usados nas operações deste serviço.
         """
         self.repo = repo
         self.storage = storage
         self.vision_ocr = vision_ocr
+        self.external_vision_ocr = external_vision_ocr
+        self.ocr_cache = ocr_cache
 
     def process_upload(self, title: str,
                        school: str,
@@ -57,6 +67,11 @@ class NoteService:
             raise HTTPException(
                 status_code=400,
                 detail="O conteúdo não corresponde a um PDF válido."
+            )
+        if extension == ".png" and not file_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise HTTPException(
+                status_code=400,
+                detail="O conteúdo não corresponde a uma imagem PNG válida.",
             )
 
         new_id = str(uuid.uuid4())
@@ -106,7 +121,13 @@ class NoteService:
                         pass
             raise
 
-    def read_note_content(self, note_id: str) -> dict | None:
+    def read_note_content(
+        self,
+        note_id: str,
+        *,
+        include_visual_descriptions: bool = False,
+        allow_external_ocr: bool = False,
+    ) -> dict | None:
         """Obtém o apontamento, descarrega o ficheiro do armazenamento e extrai o texto. Devolve metadados e conteúdo extraído, None se o apontamento não existir e HTTP 404 se o ficheiro físico não puder ser descarregado.
         """
         source = self._get_note_file(note_id)
@@ -114,43 +135,277 @@ class NoteService:
             return None
         note, file_bytes, filename = source
 
-        if Path(filename).suffix.lower() == ".pdf" and self.vision_ocr:
+        extension = Path(filename).suffix.lower()
+
+        if extension == ".png":
+            ocr_service = self._select_ocr(allow_external_ocr)
             try:
-                page_results = extract_pdf_for_ocr(file_bytes)
+                if include_visual_descriptions and not allow_external_ocr:
+                    if self.vision_ocr is None:
+                        raise RuntimeError("O serviço local de análise visual não está disponível.")
+                    result = self._analyze_page_cached(
+                        note_id=note_id,
+                        image_bytes=file_bytes,
+                        page_index=0,
+                        existing_text="",
+                        include_visual_descriptions=True,
+                    )
+                    content = self._format_vision_result(result)
+                else:
+                    content = self._transcribe_cached(
+                        note_id, file_bytes, ocr_service, page_index=0
+                    )
+                    if self._is_unreadable(content):
+                        content = ""
+
+                    if include_visual_descriptions:
+                        if self.vision_ocr is None:
+                            raise RuntimeError("O serviço local de análise visual não está disponível.")
+                        result = self._analyze_page_cached(
+                            note_id=note_id,
+                            image_bytes=file_bytes,
+                            page_index=0,
+                            existing_text=content,
+                            include_visual_descriptions=True,
+                        )
+                        description = self._format_vision_result(
+                            result,
+                            include_transcription=not bool(content),
+                        )
+                        content = self._join_content(content, description)
+            except RuntimeError as exc:
+                model = getattr(ocr_service, "model", "OCR")
+                raise HTTPException(
+                    status_code=502,
+                    detail=f"Falha no OCR com o modelo '{model}': {exc}",
+                ) from exc
+            return self._build_note_content(note, content)
+
+        if extension == ".pdf":
+            try:
+                page_results = extract_pdf_for_ocr(
+                    file_bytes,
+                    analyze_all_pages=include_visual_descriptions,
+                    include_image_pages=True,
+                )
             except Exception as exc:
                 raise HTTPException(
                     status_code=422,
                     detail="Não foi possível processar as páginas deste PDF.",
                 ) from exc
 
-            if page_results:
-                page_texts = []
-                for extracted_text, image_png in page_results:
-                    page_content = extracted_text
-
-                    if image_png is not None:
-                        try:
-                            transcribed_text = self.vision_ocr.transcribe_page(image_png)
-                        except RuntimeError as exc:
-                            model = getattr(self.vision_ocr, "model", "Ollama")
-                            raise HTTPException(
-                                status_code=502,
-                                detail=f"Falha no OCR com o modelo '{model}': {exc}",
-                            ) from exc
-
-                        if transcribed_text.strip().lower() != "[sem texto legível]":
-                            page_content = transcribed_text
-
-                    if page_content.strip():
-                        page_texts.append(page_content.strip())
-
-                content = "\n\n".join(page_texts)
-            else:
+            if not page_results:
                 content = extract_text_from_file(file_bytes, filename)
-        else:
-            content = extract_text_from_file(file_bytes, filename)
+                return self._build_note_content(note, content)
 
+            page_texts = []
+            for page_index, (extracted_text, image_png) in enumerate(page_results):
+                extracted_text = (extracted_text or "").strip()
+                page_content = extracted_text
+
+                if image_png is not None:
+                    ocr_service = self._select_ocr(allow_external_ocr)
+                    try:
+                        if not allow_external_ocr:
+                            if self.vision_ocr is None:
+                                raise RuntimeError("O serviço local de análise visual não está disponível.")
+                            if include_visual_descriptions:
+                                result = self._analyze_page_cached(
+                                    note_id=note_id,
+                                    image_bytes=image_png,
+                                    page_index=page_index,
+                                    existing_text=extracted_text,
+                                    include_visual_descriptions=True,
+                                )
+                                additional_content = self._format_vision_result(
+                                    result,
+                                    include_transcription=True,
+                                )
+                            else:
+                                additional_content = self._transcribe_cached(
+                                    note_id,
+                                    image_png,
+                                    self.vision_ocr,
+                                    page_index,
+                                )
+                                if self._is_unreadable(additional_content):
+                                    additional_content = extracted_text
+                            page_content = self._join_content(
+                                extracted_text,
+                                additional_content,
+                            )
+                        else:
+                            transcription = self._transcribe_cached(
+                                note_id, image_png, ocr_service, page_index
+                            )
+                            if self._is_unreadable(transcription):
+                                transcription = extracted_text
+                            page_content = transcription
+
+                            if include_visual_descriptions:
+                                if self.vision_ocr is None:
+                                    raise RuntimeError("O serviço local de descrição visual não está disponível.")
+                                result = self._analyze_page_cached(
+                                    note_id=note_id,
+                                    image_bytes=image_png,
+                                    page_index=page_index,
+                                    existing_text=transcription,
+                                    include_visual_descriptions=True,
+                                )
+                                description = self._format_vision_result(
+                                    result,
+                                    include_transcription=False,
+                                )
+                                page_content = self._join_content(transcription, description)
+                    except RuntimeError as exc:
+                        model = getattr(ocr_service, "model", "OCR")
+                        raise HTTPException(
+                            status_code=502,
+                            detail=f"Falha no OCR com o modelo '{model}': {exc}",
+                        ) from exc
+
+                if page_content and page_content.strip():
+                    page_texts.append(page_content.strip())
+            return self._build_note_content(note, "\n\n".join(page_texts))
+
+        content = extract_text_from_file(file_bytes, filename)
         return self._build_note_content(note, content)
+
+    @staticmethod
+    def _is_readable(text: str) -> bool:
+        """Verifica se o texto é legível."""
+        return bool(text and text.strip()) and text.strip().casefold() not in {
+            "[sem texto legível]",
+            "[sem texto legivel]",
+        }
+
+    @staticmethod
+    def _is_unreadable(text: str | None) -> bool:
+        return not NoteService._is_readable(text or "")
+
+    def _transcribe_cached(
+        self,
+        note_id: str,
+        image_bytes: bytes,
+        ocr_service,
+        page_index: int,
+    ) -> str:
+        """Transcreve uma página e reutiliza o resultado enquanto a cache for válida."""
+        if self.ocr_cache is None:
+            return ocr_service.transcribe_page(image_bytes)
+
+        source_hash = hashlib.sha256(image_bytes).hexdigest()
+        model = getattr(ocr_service, "model", ocr_service.__class__.__name__)
+        cache_key = hashlib.sha256(
+            f"ocr-v1|{note_id}|{page_index}|{source_hash}|{model}".encode("utf-8")
+        ).hexdigest()
+
+        cached = self.ocr_cache.get(cache_key)
+        if cached is not None and cached.result_text:
+            return cached.result_text
+
+        text = ocr_service.transcribe_page(image_bytes)
+        now = datetime.now(timezone.utc)
+        provider = "google" if "google" in model.casefold() else "ollama"
+        ttl_days = settings.generated_cache_ttl_days
+        self.ocr_cache.save(
+            cache_key,
+            note_id=note_id,
+            kind="ocr",
+            variant=provider,
+            source_hash=source_hash,
+            result_text=text,
+            blob_name=None,
+            created_at=now,
+            last_used_at=now,
+            expires_at=now + timedelta(days=ttl_days),
+        )
+        return text
+
+    def _analyze_page_cached(
+        self,
+        *,
+        note_id: str,
+        image_bytes: bytes,
+        page_index: int,
+        existing_text: str,
+        include_visual_descriptions: bool,
+    ) -> str:
+        """Reutiliza a análise local da mesma imagem e do mesmo contexto textual."""
+        if self.vision_ocr is None:
+            raise RuntimeError("O serviço local de análise visual não está disponível.")
+
+        model = getattr(self.vision_ocr, "model", self.vision_ocr.__class__.__name__)
+        image_hash = hashlib.sha256(image_bytes).hexdigest()
+        context_hash = hashlib.sha256(existing_text.encode("utf-8")).hexdigest()
+        cache_key = hashlib.sha256(
+            (
+                f"vision-analysis-v1|{note_id}|{page_index}|{image_hash}|"
+                f"{context_hash}|{model}|{int(include_visual_descriptions)}"
+            ).encode("utf-8")
+        ).hexdigest()
+
+        if self.ocr_cache is not None:
+            cached = self.ocr_cache.get(cache_key)
+            if cached is not None and cached.result_text:
+                logger.info(
+                    "Cache hit OCR visual: note_id=%s page=%s model=%s",
+                    note_id,
+                    page_index + 1,
+                    model,
+                )
+                return cached.result_text
+
+        result = self.vision_ocr.analyze_page(
+            image_bytes,
+            existing_text=existing_text,
+            include_visual_descriptions=include_visual_descriptions,
+        )
+
+        if self.ocr_cache is not None:
+            now = datetime.now(timezone.utc)
+            self.ocr_cache.save(
+                cache_key,
+                note_id=note_id,
+                kind="ocr",
+                variant="vision-local",
+                source_hash=image_hash,
+                result_text=result,
+                blob_name=None,
+                created_at=now,
+                last_used_at=now,
+                expires_at=now + timedelta(days=settings.generated_cache_ttl_days),
+            )
+
+        return result
+
+    @staticmethod
+    def _join_content(*parts: str) -> str:
+        return "\n\n".join(part.strip() for part in parts if part and part.strip())
+
+    @staticmethod
+    def _format_vision_result(
+        result: str,
+        include_transcription: bool = True,
+    ) -> str:
+        """Retira as secções da resposta visual e devolve apenas conteúdo útil."""
+        if "DESCRIÇÃO VISUAL:" not in result:
+            return result.strip()
+
+        transcription, description = result.split("DESCRIÇÃO VISUAL:", 1)
+        transcription = transcription.removeprefix("TRANSCRIÇÃO:").strip()
+        description = description.strip()
+        parts = []
+
+        if include_transcription and transcription.lower() not in {
+            "[sem texto legível]",
+            "[sem texto adicional]",
+        }:
+            parts.append(transcription)
+        if description.lower() not in {"[não solicitada]", "[sem elementos visuais relevantes]"}:
+            parts.append(f"Descrição visual: {description}")
+
+        return "\n\n".join(parts)
 
     def read_note_content_without_ocr(self, note_id: str) -> dict | None:
         """Extrai apenas o texto selecionável do ficheiro, sem invocar OCR."""
@@ -160,6 +415,22 @@ class NoteService:
         note, file_bytes, filename = source
         content = extract_text_from_file(file_bytes, filename)
         return self._build_note_content(note, content)
+
+    def _select_ocr(self, allow_external_ocr: bool):
+        if not allow_external_ocr:
+            if self.vision_ocr is None:
+                raise HTTPException(
+                    status_code=503,
+                    detail="O serviço local de OCR não está disponível.",
+                )
+            return self.vision_ocr
+        if not settings.google_vision_enabled or self.external_vision_ocr is None:
+            raise HTTPException(
+                status_code= 503,
+                detail="O OCR externo não está disponível nesta plataforma."
+            )
+
+        return self.external_vision_ocr
 
     def _get_note_file(self, note_id: str):
         note = self.repo.get_by_id(note_id)

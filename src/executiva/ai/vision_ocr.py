@@ -1,4 +1,6 @@
 import base64
+import io
+from PIL import Image
 
 import requests
 
@@ -17,8 +19,31 @@ class VisionOCRService:
 
 
     def transcribe_page(self, image_png: bytes) -> str:
-        if not image_png:
-            raise RuntimeError("A página não contém uma imagem válida.")
+        return self._request(image_png, AImessages.OCR_PROMPT)
+
+    def analyze_page(
+        self,
+        image_png: bytes,
+        existing_text: str = "",
+        include_visual_descriptions: bool = False,
+    ) -> str:
+        prompt = AImessages.build_vision_prompt(
+            include_visual_descriptions=include_visual_descriptions,
+            existing_text=existing_text,
+        )
+        return self._request(image_png, prompt)
+
+    def _request(self, image_png: bytes, prompt: str) -> str:
+        try:
+            with Image.open(io.BytesIO(image_png)) as image:
+                image = image.convert("RGB")
+                image.thumbnail((1400, 1400))
+
+                buffer = io.BytesIO()
+                image.save(buffer, format="JPEG", quality=85)
+                image_png = buffer.getvalue()
+        except Exception as exc:
+            raise RuntimeError("Erro ao processar imagem") from exc
 
         image_base64 = base64.b64encode(image_png).decode("ascii")
 
@@ -27,12 +52,15 @@ class VisionOCRService:
             "messages": [
                {
                    "role": "user",
-                   "content": AImessages.OCR_PROMPT,
+                   "content": prompt,
                    "images": [image_base64],
                }
            ],
             "stream": False,
-           "options": {"temperature": 0},
+            "options": {
+                "temperature": 0,
+                "num_ctx": settings.ollama_vision_num_ctx,
+            },
        }
 
         response = None
@@ -47,9 +75,13 @@ class VisionOCRService:
         except requests.exceptions.HTTPError as exc:
             error_response = exc.response or response
             status_code = error_response.status_code if error_response is not None else "desconhecido"
+
             try:
-                payload = error_response.json() if error_response is not None else {}
-                detail = payload.get("error", "") if isinstance(payload, dict) else ""
+                error_body = (
+                    error_response.json() if error_response is not None else {}
+                )
+
+                detail = error_body.get("error", "") if isinstance(error_body, dict) else ""
             except (AttributeError, ValueError):
                 detail = ""
             if not detail and error_response is not None:

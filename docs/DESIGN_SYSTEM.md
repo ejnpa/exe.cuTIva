@@ -31,7 +31,7 @@ Os tokens estão no início de `frontend/css/style.css`.
 | `--app-footer-text` | `#e8ebe7` | `#f4f7f4` |
 | `--app-footer-muted` | `#aeb8b1` | `#c3cec7` |
 
-O tema é aplicado por `frontend/js/theme.js` no atributo `data-theme` do elemento raiz. Existem cores adicionais em seletores e componentes que ainda não estão totalmente representadas por tokens.
+O tema é aplicado por `frontend/js/core/theme.js` no atributo `data-theme` do elemento raiz. Existem cores adicionais em seletores e componentes que ainda não estão totalmente representadas por tokens.
 
 ### Formas e composição
 

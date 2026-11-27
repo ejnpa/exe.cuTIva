@@ -13,7 +13,7 @@ class FakeCache:
 
 class FakeAI:
     model = "modelo de teste"
-    def adapt_text(self, text):
+    def adapt_text(self, text, **options):
         raise AssertionError("A IA não devia ser chamada quando há cache.")
 
 
@@ -50,8 +50,10 @@ class RecordingCache:
 
 class FakeAIThatGenerates:
     model = "modelo-de-teste"
+    options = None
 
-    def adapt_text(self, text):
+    def adapt_text(self, text, **options):
+        self.options = options
         return "Resumo criado para o teste"
 
 
@@ -92,13 +94,37 @@ def test_cache_miss_generates_and_saves_summary():
     assert len(cache_key) == 64
     assert len(cache.saved) == 1
     assert cache.saved[0][1]["kind"] == "summary"
+    assert service.ai_service.options == {
+        "profile": "adhd",
+        "language": "pt-PT",
+        "length": "medium",
+    }
+
+
+def test_cache_key_distingue_perfil_e_idioma():
+    cache = RecordingCache()
+    service = GeneratedArtifactService(
+        cache=cache,
+        storage=None,
+        ai_service=FakeAIThatGenerates(),
+        audio_service=None,
+        ttl_days=7,
+    )
+    text = "Texto de origem suficientemente longo para criar um resumo."
+
+    _, adhd_key = service.get_or_create_summary("nota-123", text, profile="adhd")
+    _, english_key = service.get_or_create_summary(
+        "nota-123", text, profile="adhd", output_language="en"
+    )
+
+    assert adhd_key != english_key
 
 
 def test_ai_error_is_not_saved_in_cache():
     class FakeAIWithError:
         model = "modelo-de-teste"
 
-        def adapt_text(self, text):
+        def adapt_text(self, text, **options):
             return "Erro: serviço de IA indisponível"
 
     cache = RecordingCache()

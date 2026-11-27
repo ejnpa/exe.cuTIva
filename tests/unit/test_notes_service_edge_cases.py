@@ -88,6 +88,7 @@ def make_service(repository=None, storage=None):
         ("nota.txt", b"texto", 415),
         ("nota.pdf", b"", 400),
         ("nota.pdf", b"nao e um pdf", 400),
+        ("nota.png", b"nao e um png", 400),
     ],
 )
 def test_upload_rejeita_formato_ou_conteudo_invalido(
@@ -155,6 +156,27 @@ def test_upload_guarda_pdf_e_miniatura(monkeypatch):
     assert repository.created_data["author"] == "ana@example.pt"
 
 
+def test_upload_aceita_imagem_png_valida(monkeypatch):
+    monkeypatch.setattr(
+        "executiva.notes.service.generate_pdf_thumbnail_bytes",
+        lambda *args: None,
+    )
+    repository = FakeRepository()
+    storage = FakeStorage()
+    service = make_service(repository=repository, storage=storage)
+    png_bytes = b"\x89PNG\r\n\x1a\nconteudo-de-teste"
+
+    result = service.process_upload(
+        "Nota", "Escola", "Curso", "1", "Disciplina",
+        make_upload("apontamento.png", png_bytes),
+        "ana@example.pt",
+    )
+
+    assert result is repository.note
+    assert storage.uploads[0][0] == png_bytes
+    assert storage.uploads[0][1].endswith("_apontamento.png")
+
+
 def test_upload_remove_ficheiros_se_a_persistencia_falhar(monkeypatch):
     monkeypatch.setattr(
         "executiva.notes.service.generate_pdf_thumbnail_bytes",
@@ -212,6 +234,10 @@ def test_read_content_decodifica_nome_de_ficheiro_url():
     monkeypatch.setattr(
         "executiva.notes.service.extract_text_from_file",
         lambda data, filename: filename,
+    )
+    monkeypatch.setattr(
+        "executiva.notes.service.extract_pdf_for_ocr",
+        lambda *args, **kwargs: [],
     )
 
     try:

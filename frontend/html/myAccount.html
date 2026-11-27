@@ -11,14 +11,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/opendyslexic@1.0.3/dist/opendyslexic/opendyslexic.css" id="dyslexic-font-link" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script src="../js/myAccount-tailwind-config.js"></script>
-<link href="../css/myAccount.css" rel="stylesheet"/><link href="../css/components.css?v=20261119-7" rel="stylesheet"/>
+<script src="../js/pages/myAccount-tailwind-config.js"></script>
+<link href="../css/myAccount.css" rel="stylesheet"/><link href="../css/components.css?v=20261125-1" rel="stylesheet"/>
 </head>
 <body class="bg-surface font-body-md text-on-surface antialiased transition-colors duration-200">
-<script src="../js/theme.js"></script><script src="../js/config.js"></script>
-<script src="../js/language.js?v=20261119-2"></script>
-<script src="../js/readingOptions.js?v=20261119-2"></script>
-<script src="../js/components.js?v=20261119-9"></script>
+<script src="../js/core/theme.js"></script><script src="../js/core/config.js"></script>
+<script src="../js/core/language.js?v=20261125-8"></script>
+<script src="../js/core/readingOptions.js?v=20261119-2"></script>
+<script src="../js/components/components.js?v=20261125-6"></script>
 
 <!-- ==================== 1. CABEÇALHO UNIFICADO WCAG AAA ==================== -->
 
@@ -78,7 +78,7 @@
 <div class="text-left">
 <span class="text-xs uppercase tracking-wider text-on-surface-variant font-medium">Impacto</span>
 <p class="font-display text-2xl font-bold text-primary flex items-center gap-1">
-                <span id="statsImpactCount">0</span> <span class="material-symbols-outlined text-[20px] text-primary my-account-inline-003">favorite</span>
+                <span id="statsImpactCount">0</span> <span class="material-symbols-outlined text-[20px] text-primary my-account-inline-003">thumb_up</span>
 </p>
 </div>
 <div class="w-px h-8 bg-[#e2e8e5]"></div>
@@ -108,10 +108,10 @@
 </button>
 </div>
 <!-- Botão Primário Coral Exato #f26e5e com cantos suaves -->
-<a class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-label-md text-sm font-semibold text-white bg-primary-container hover:bg-primary transition-all duration-200 shadow-[0_4px_14px_-2px_rgba(242,110,94,0.4)] active:scale-95" data-path="partilhar-apontamento" href="#">
+<button aria-haspopup="dialog" class="inline-flex cursor-pointer items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-label-md text-sm font-semibold text-white bg-primary-container hover:bg-primary transition-all duration-200 shadow-[0_4px_14px_-2px_rgba(242,110,94,0.4)] active:scale-95" data-open-share-note-modal type="button">
 <span class="material-symbols-outlined text-[20px]">upload_file</span>
 <span>Partilhar novo apontamento</span>
-</a>
+</button>
 </div>
 <!-- ==================== 3. LISTA DE APONTAMENTOS (TAB 1) ==================== -->
 <div class="space-y-4" id="tabContentNotes">
@@ -138,7 +138,7 @@
                 </p>
 <div class="flex items-center gap-3 pt-1 text-xs text-on-surface-variant">
 <span class="flex items-center gap-1 font-semibold text-primary">
-<span class="material-symbols-outlined text-[16px] my-account-inline-003">favorite</span>
+<span class="material-symbols-outlined text-[16px] my-account-inline-003">thumb_up</span>
 <span id="likes-count-1">48</span> gostos
                   </span>
 <span class="text-outline-variant">•</span>
@@ -157,7 +157,7 @@
 <span>Visualizar</span>
 </button>
 <button aria-label="Gostar de Sistemas Operativos" class="p-2 rounded-full bg-surface-container text-on-surface-variant hover:text-primary transition-colors" id="like-btn-1" title="Gostar deste apontamento" type="button">
-<span class="material-symbols-outlined text-[20px]" id="like-icon-1">favorite_border</span>
+<span class="material-symbols-outlined text-[20px]" id="like-icon-1">thumb_up_off_alt</span>
 </button>
 <button aria-label="Eliminar apontamento" class="p-2 rounded-full bg-surface-container text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors" title="Eliminar apontamento" type="button">
 <span class="material-symbols-outlined text-[20px]">delete</span>
@@ -186,7 +186,7 @@
                 </p>
 <div class="flex items-center gap-3 pt-1 text-xs text-on-surface-variant">
 <span class="flex items-center gap-1 font-semibold text-primary">
-<span class="material-symbols-outlined text-[16px] my-account-inline-003">favorite</span>
+<span class="material-symbols-outlined text-[16px] my-account-inline-003">thumb_up</span>
 <span id="likes-count-2">21</span> gostos
                   </span>
 <span class="text-outline-variant">•</span>
@@ -205,7 +205,7 @@
 <span>Visualizar</span>
 </button>
 <button aria-label="Gostar de Redes de Computadores" class="p-2 rounded-full bg-surface-container text-on-surface-variant hover:text-primary transition-colors" id="like-btn-2" title="Gostar deste apontamento" type="button">
-<span class="material-symbols-outlined text-[20px]" id="like-icon-2">favorite_border</span>
+<span class="material-symbols-outlined text-[20px]" id="like-icon-2">thumb_up_off_alt</span>
 </button>
 <button aria-label="Eliminar apontamento" class="p-2 rounded-full bg-surface-container text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors" title="Eliminar apontamento" type="button">
 <span class="material-symbols-outlined text-[20px]">delete</span>
@@ -234,7 +234,7 @@
                 </p>
 <div class="flex items-center gap-3 pt-1 text-xs text-on-surface-variant">
 <span class="flex items-center gap-1 font-semibold text-primary">
-<span class="material-symbols-outlined text-[16px] my-account-inline-003">favorite</span>
+<span class="material-symbols-outlined text-[16px] my-account-inline-003">thumb_up</span>
 <span id="likes-count-3">0</span> gostos
                   </span>
 <span class="text-outline-variant">•</span>
@@ -253,7 +253,7 @@
 <span>Visualizar</span>
 </button>
 <button aria-label="Gostar de Álgebra Relacional" class="p-2 rounded-full bg-surface-container text-on-surface-variant hover:text-primary transition-colors" id="like-btn-3" title="Gostar deste apontamento" type="button">
-<span class="material-symbols-outlined text-[20px]" id="like-icon-3">favorite_border</span>
+<span class="material-symbols-outlined text-[20px]" id="like-icon-3">thumb_up_off_alt</span>
 </button>
 <button aria-label="Eliminar apontamento" class="p-2 rounded-full bg-surface-container text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors" title="Eliminar apontamento" type="button">
 <span class="material-symbols-outlined text-[20px]">delete</span>
@@ -272,10 +272,10 @@
               Os teus resumos e cadernos de aula podem enriquecer os estudos da comunidade académica.
             </p>
 </div>
-<a class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-title-md text-sm font-semibold text-white bg-primary-container hover:bg-primary transition-colors" data-path="partilhar-apontamento" href="#">
+<button aria-haspopup="dialog" class="inline-flex cursor-pointer items-center gap-2 px-5 py-2.5 rounded-xl font-title-md text-sm font-semibold text-white bg-primary-container hover:bg-primary transition-colors" data-open-share-note-modal type="button">
 <span class="material-symbols-outlined text-[18px]">upload_file</span>
 <span>Partilhar o teu primeiro PDF</span>
-</a>
+</button>
 </div>
 </div>
 <!-- ==================== DEFINIÇÕES & SEGURANÇA (TAB 2) ==================== -->
@@ -450,4 +450,4 @@
 
 <!-- ==================== SCRIPTS & CONTROLADORES INTERATIVOS ==================== -->
 
-<script src="../js/auth.js"></script><script src="../js/services/accountService.js"></script><script src="../js/services/notesService.js"></script><script src="../js/myAccount.js?v=20261119-5"></script></body></html>
+<script src="../js/core/auth.js"></script><script src="../js/services/accountService.js"></script><script src="../js/services/notesService.js?v=20261125-2"></script><script src="../js/pages/myAccount.js?v=20261122-7"></script></body></html>

@@ -29,6 +29,7 @@ class FakeNotesService:
         self.note = note or make_note(owner_email)
         self.storage = FakeStorage()
         self.delete_call = None
+        self.visual_description_flags = []
 
     def get_note_by_id(self, note_id):
         if self.note and self.note.id == note_id:
@@ -41,7 +42,14 @@ class FakeNotesService:
     def get_my_notes(self, author_email, current_user_id):
         return []
 
-    def read_note_content(self, note_id):
+    def read_note_content(
+        self,
+        note_id,
+        *,
+        include_visual_descriptions=False,
+        allow_external_ocr=False,
+    ):
+        self.visual_description_flags.append(include_visual_descriptions)
         return {
             "id": note_id,
             "title": "Apontamentos de teste",
@@ -51,6 +59,9 @@ class FakeNotesService:
             "thumbnail_url": f"/api/notes/{note_id}/thumbnail",
             "content": "Conteúdo de teste suficientemente longo.",
         }
+
+    def read_note_content_without_ocr(self, note_id):
+        return self.read_note_content(note_id)
 
     def prepare_download(self, note_id):
         return {
@@ -70,7 +81,11 @@ class FakeNotesService:
 
 
 class FakeArtifactsService:
-    def get_or_create_summary(self, note_id, content):
+    def __init__(self):
+        self.summary_options = []
+
+    def get_or_create_summary(self, note_id, content, **options):
+        self.summary_options.append(options)
         return "Resumo de teste", False
 
     async def get_or_create_audio(self, note_id, variant, text):
@@ -105,6 +120,7 @@ def test_context(monkeypatch):
 
     notes_service = FakeNotesService()
     artifacts_service = FakeArtifactsService()
+    app.state.artifacts_service = artifacts_service
 
     app.dependency_overrides[get_current_user] = lambda: current_user
     app.dependency_overrides[get_notes_service] = lambda: notes_service
@@ -260,6 +276,31 @@ async def test_resumo_adaptado_de_apontamento_proprio(test_context, api_client):
     assert response.status_code == 200
     assert response.content == b"pdf-de-teste"
     assert response.headers["content-type"] == "application/pdf"
+
+
+async def test_resumo_aceita_perfil_idioma_e_opcoes_visuais(test_context, api_client):
+    app, current_user, _ = test_context
+    artifacts_service = app.state.artifacts_service
+    notes_service = test_context[2]
+    notes_service.note = make_note(current_user.email)
+
+    response = await api_client.post(
+        "/api/notes/nota-123/adapt",
+        json={
+            "profile": "dyslexia",
+            "output_language": "en",
+            "length": "short",
+            "include_visual_descriptions": True,
+        },
+    )
+
+    assert response.status_code == 200
+    assert artifacts_service.summary_options == [{
+        "profile": "dyslexia",
+        "output_language": "en",
+        "length": "short",
+    }]
+    assert notes_service.visual_description_flags == [True]
 
 
 async def test_audio_original_de_apontamento_proprio(test_context, api_client):

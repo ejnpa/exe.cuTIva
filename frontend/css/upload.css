@@ -16,7 +16,10 @@ body.upload-page{min-height:100vh;display:flex;flex-direction:column;background:
 .upload-field select:disabled{background:var(--chrome-app-surface-alt);color:var(--chrome-app-muted);cursor:not-allowed;}
 .upload-file-field{padding:16px;border:1px dashed var(--chrome-app-line);border-radius:12px;background:var(--chrome-app-surface-alt);}
 .upload-file-field input{padding:8px 0;border:0;background:transparent;}
+.upload-file-field p{margin:0;color:var(--chrome-app-muted);font-size:.82rem;line-height:1.45;}
 .upload-message{margin:0;padding:12px 14px;border-radius:10px;background:var(--chrome-app-surface-alt);color:var(--chrome-app-ink);line-height:1.45;}
+.upload-message[hidden]{display:none;}
+.upload-message[data-state="loading"]{border:1px solid var(--chrome-app-line);}
 .upload-message[data-state="error"]{border:1px solid #ba1a1a;color:#93000a;}
 .upload-message[data-state="success"]{border:1px solid #287a55;color:#145b3b;}
 .upload-submit{min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;border:0;border-radius:11px;background:var(--chrome-app-coral);color:#fff;font:600 1rem 'DM Sans',Arial,sans-serif;cursor:pointer;transition:background-color .18s ease,opacity .18s ease;}

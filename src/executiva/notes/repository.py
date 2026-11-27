@@ -80,8 +80,7 @@ class NotesRepository:
 
         """Constrói uma consulta de apontamentos aplicando apenas os filtros preenchidos. Os valores especiais Todos e Todas são tratados como ausência de filtro; o resultado é formatado para a API.
         """
-        query = self.db.query(Notes)
-
+        query = self.db.query(Notes).filter(Notes.visibility_status == "visible")
         if school and school != "Todas":
             query = query.filter(Notes.school == school)
         if course and course != "Todos":
@@ -131,6 +130,14 @@ class NotesRepository:
         )
         return count if count is not None else 0
 
+    def get_liked_by_user(self, db: Session, user_id: int):
+        return (
+            db.query(Note)
+            .join(NoteLike, NoteLike.note_id == Note.id)
+            .filter(NoteLike.user_id == user_id)
+            .order_by(NoteLike.created_at.desc())
+            .all
+        )
 
 
 

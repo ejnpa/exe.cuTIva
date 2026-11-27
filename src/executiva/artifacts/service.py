@@ -5,7 +5,7 @@ from executiva.artifacts.cache_repository import GeneratedCacheRepository
 
 class GeneratedArtifactService:
     """Gera e reutiliza resumos e áudio associados aos apontamentos."""
-    PROMPT_VERSION = "prompt-v1"
+    PROMPT_VERSION = "prompt-v3"
     AUDIO_VERSION = "mp3-v1"
 
     def __init__(
@@ -31,7 +31,14 @@ class GeneratedArtifactService:
         """
         return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
-    def get_or_create_summary(self, note_id: str, text: str):
+    def get_or_create_summary(
+        self,
+        note_id: str,
+        text: str,
+        profile: str = "adhd",
+        output_language: str = "pt-PT",
+        length: str = "medium",
+    ):
         """Cria uma chave a partir do apontamento, texto, modelo e versão do pedido.
          Reutiliza um resumo válido da cache ou pede um novo à IA
          e guarda o resultado com expiração.
@@ -39,8 +46,10 @@ class GeneratedArtifactService:
         source_hash = self._hash(text)
         model = self.ai_service.model
 
-        key_input = (f"summary|{note_id}|{source_hash}|"
-                     f"{model}|{self.PROMPT_VERSION}")
+        key_input = (
+            f"summary|{note_id}|{source_hash}|{model}|{self.PROMPT_VERSION}|"
+            f"{profile}|{output_language}|{length}"
+        )
 
         cache_key = self._hash(key_input)
 
@@ -48,7 +57,12 @@ class GeneratedArtifactService:
         if cached is not None and cached.result_text:
             return cached.result_text, cache_key
 
-        summary = self.ai_service.adapt_text(text)
+        summary = self.ai_service.adapt_text(
+            text,
+            profile=profile,
+            language=output_language,
+            length=length,
+        )
         if not summary or summary.startswith("Erro:"):
             detail = summary.removeprefix("Erro:").strip() if summary else "A IA devolveu um resumo vazio."
             raise RuntimeError(detail or "A IA não conseguiu gerar o resumo.")

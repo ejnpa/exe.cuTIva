@@ -1,0 +1,882 @@
+<!DOCTYPE html><html lang="pt-PT"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visualizador &amp; Leitor Adaptado — exe.cuTIva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/components.css?v=20261125-1">
+  <style>
+    :root {
+      --primary: #f26e5e;
+      --primary-hover: #e05b4b;
+      --primary-light: #fef0ee;
+      --surface-dark: #121518;
+      --surface-header: #191e23;
+      --surface-card: #ffffff;
+      --surface-bg: #f3f6f5;
+      --text-main: #192024;
+      --text-muted: #5e6d75;
+      --border-color: #dbe4e2;
+      --accent-teal: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-blue: #2563eb;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #0d1012;
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-serif-brand {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Accessibility focus ring */
+    *:focus-visible {
+      outline: 2px solid var(--primary) !important;
+      outline-offset: 2px !important;
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e9ecef;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Interactive state toggling helper classes */
+    .tab-active {
+      background-color: #ffffff;
+      color: #192024;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      border-bottom: 2px solid var(--primary);
+    }
+    .tab-inactive {
+      background-color: transparent;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .tab-inactive:hover {
+      color: #1e293b;
+      background-color: rgba(255,255,255,0.6);
+    }
+
+    /* Audio wave animation */
+    @keyframes soundWave {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    .wave-bar:nth-child(1) { animation: soundWave 0.9s ease-in-out infinite 0.1s; }
+    .wave-bar:nth-child(2) { animation: soundWave 0.9s ease-in-out infinite 0.3s; }
+    .wave-bar:nth-child(3) { animation: soundWave 0.9s ease-in-out infinite 0.2s; }
+    .wave-bar:nth-child(4) { animation: soundWave 0.9s ease-in-out infinite 0.5s; }
+    .wave-bar:nth-child(5) { animation: soundWave 0.9s ease-in-out infinite 0.4s; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-900 text-slate-800 flex flex-col items-center p-2 sm:p-4 lg:p-6">
+
+  <!-- Interactive State Controller Bar (To easily switch and demonstrate all 6 requested states) -->
+  <aside aria-label="Controlador de Estados do Protótipo" class="w-full max-w-7xl mb-4 bg-slate-800/95 border border-slate-700/80 backdrop-blur rounded-2xl p-3 sm:p-4 text-white shadow-xl flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#f26e5e]/20 text-[#f26e5e] text-xs font-bold font-mono">DEMO</span>
+      <div>
+        <h2 class="text-xs font-bold tracking-wide uppercase text-slate-300">Estados do Fluxo Interativo</h2>
+        <p class="text-[11px] text-slate-400">Alterna entre os cenários solicitados para testar o modal e as respostas de interface:</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label="Alternar estados do leitor">
+      <button type="button" onclick="setScenario('s1')" id="btn-s1" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-slate-700 text-slate-200 hover:bg-slate-600 border border-slate-600">
+        1. Original (Sem resumo)
+      </button>
+      <button type="button" onclick="setScenario('s2')" id="btn-s2" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-[#f26e5e] text-white border border-[#f26e5e] shadow-sm">
+        2. Resumo em geração
+      </button>
+      <button type="button" onclick="setScenario('s3')" id="btn-s3" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-slate-700 text-slate-200 hover:bg-slate-600 border border-slate-600">
+        3. Resumo pronto &amp; aberto
+      </button>
+      <button type="button" onclick="setScenario('s4')" id="btn-s4" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-slate-700 text-slate-200 hover:bg-slate-600 border border-slate-600">
+        4. Alternar Orig. ↔ Res. (Preserva)
+      </button>
+      <button type="button" onclick="setScenario('s5')" id="btn-s5" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-slate-700 text-slate-200 hover:bg-slate-600 border border-slate-600">
+        5. Guardar na Biblioteca
+      </button>
+      <button type="button" onclick="setScenario('s6')" id="btn-s6" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-slate-700 text-slate-200 hover:bg-slate-600 border border-slate-600">
+        6. Estados de Áudio (Prep/Play/Erro)
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Modal Container -->
+  <main class="w-full max-w-7xl bg-[#f8faf9] rounded-2xl border border-slate-700/60 shadow-2xl overflow-hidden flex flex-col text-slate-800 transition-all duration-300" role="dialog" aria-modal="true" aria-label="Visualizador do apontamento">
+
+    <!-- MODAL HEADER (Dark themed consistent with exe.cuTIva platform) -->
+    <header class="bg-[#121518] text-white border-b border-slate-800 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+
+      <!-- Brand & Document Title -->
+      <div class="flex items-center gap-4 min-w-0">
+        <div class="flex items-center gap-2.5 pr-4 border-r border-slate-700/80">
+          <div class="w-8 h-8 rounded-full bg-[#f26e5e] flex items-center justify-center text-white font-bold text-base shadow-sm">
+            e.
+          </div>
+          <div>
+            <span class="text-sm font-bold tracking-tight text-white block leading-none">
+              exe.<span class="text-[#f26e5e]">cuTIva</span>
+            </span>
+            <span class="text-[10px] uppercase font-semibold tracking-wider text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded mt-1 inline-block border border-emerald-800/60">
+              Leitor Adaptado
+            </span>
+          </div>
+        </div>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-100 truncate tracking-tight">
+              Apontamentos de Sistemas Operativos
+            </h1>
+            <span class="bg-slate-800 text-slate-300 text-xs px-2 py-0.5 rounded font-mono border border-slate-700 hidden sm:inline-block">PDF</span>
+          </div>
+          <p class="text-xs text-slate-400 flex items-center gap-2">
+            <span>Licenciatura em Eng. Informática</span>
+            <span aria-hidden="true" class="text-slate-600">•</span>
+            <span>Documento PDF · 12 páginas</span>
+            <span aria-hidden="true" class="text-slate-600">•</span>
+            <span class="text-slate-400">Univ. Coimbra</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Quick Actions -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Font Selection Group -->
+        <div role="group" aria-label="Tipo de letra" class="bg-slate-800 p-0.5 rounded-lg border border-slate-700 flex items-center text-xs">
+          <button type="button" id="btn-font-default" onclick="toggleFont('default')" aria-pressed="true" class="px-2.5 py-1 rounded-md font-medium text-slate-200 bg-slate-700 shadow-sm transition">
+            Padrão
+          </button>
+          <button type="button" id="btn-font-dyslexic" onclick="toggleFont('dyslexic')" aria-pressed="false" class="px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">
+            OpenDyslexic
+          </button>
+        </div>
+
+        <!-- Download Original -->
+        <a href="#download" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition" title="Descarregar ficheiro original">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span class="hidden md:inline">Descarregar</span> Original
+        </a>
+
+        <!-- Report Button -->
+        <button type="button" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1.5 rounded transition inline-flex items-center gap-1" title="Denunciar conteúdo impróprio">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+          <span class="hidden xl:inline">Denunciar</span>
+        </button>
+
+        <!-- Close Modal -->
+        <button type="button" aria-label="Fechar visualizador" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-950/60 hover:text-rose-400 text-slate-300 flex items-center justify-center border border-slate-700 text-lg transition font-mono ml-1">
+          ×
+        </button>
+      </div>
+    </header>
+
+    <!-- MODAL CONTENT: Split layout between Reading Area and Assistance Panel -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[720px] bg-[#f1f5f4]">
+
+      <!-- ======================================================== -->
+      <!-- LEFT / MAIN: ÁREA DE LEITURA (PREVIEW + SEPARADORES)    -->
+      <!-- ======================================================== -->
+      <section class="lg:col-span-7 xl:col-span-8 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200 bg-white" aria-label="Área de leitura do documento">
+
+        <!-- ACCESSIBLE TAB BAR: "Original" vs. "Resumo" (Key Requirement) -->
+        <div class="bg-slate-100 border-b border-slate-200 px-4 pt-3 pb-0 flex flex-wrap items-center justify-between gap-3">
+
+          <!-- Primary Navigation Tabs with ARIA roles -->
+          <div role="tablist" aria-label="Visualização do documento" class="flex items-center gap-1">
+
+            <!-- Tab 1: Original -->
+            <button type="button" role="tab" id="tab-original" aria-selected="false" aria-controls="panel-original" tabindex="-1" onclick="switchMainTab('original')" class="tab-btn px-4 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 tab-inactive">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              <span>Documento Original</span>
+              <span class="text-[11px] font-mono py-0.5 px-1.5 rounded-full bg-slate-200/80 text-slate-700">12 pág.</span>
+            </button>
+
+            <!-- Tab 2: Resumo Adaptado -->
+            <button type="button" role="tab" id="tab-summary" aria-selected="true" aria-controls="panel-summary" tabindex="0" onclick="switchMainTab('summary')" class="tab-btn px-4 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 tab-active">
+              <svg class="w-4 h-4 text-[#f26e5e]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+              <span>Resumo Adaptado</span>
+              <span id="tab-summary-badge" class="text-[10px] uppercase font-bold tracking-wider py-0.5 px-1.5 rounded bg-amber-50 text-amber-700 border border-amber-200 animate-pulse" style="opacity: 0;">A processar...</span>
+            </button>
+          </div>
+
+          <!-- Document Zoom & Page Controls -->
+          <nav aria-label="Controlos de paginação e zoom do documento" class="flex items-center gap-1.5 py-1.5">
+            <div class="flex items-center bg-white rounded-lg border border-slate-200 shadow-sm text-xs">
+              <button type="button" aria-label="Página anterior" class="px-2 py-1 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition border-r border-slate-200">‹</button>
+              <span id="page-counter-label" class="px-2.5 py-1 text-slate-700 font-medium font-mono text-[11px]">Pág. 3 / 12</span>
+              <button type="button" aria-label="Página seguinte" class="px-2 py-1 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">›</button>
+            </div>
+
+            <div class="flex items-center bg-white rounded-lg border border-slate-200 shadow-sm text-xs ml-1">
+              <button type="button" aria-label="Diminuir zoom" class="px-2 py-1 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition border-r border-slate-200">−</button>
+              <span class="px-2 py-1 text-slate-700 font-medium font-mono text-[11px]">100%</span>
+              <button type="button" aria-label="Aumentar zoom" class="px-2 py-1 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">+</button>
+            </div>
+          </nav>
+        </div>
+
+        <!-- TAB CONTENT CONTAINER -->
+        <div class="flex-1 p-4 sm:p-6 lg:p-8 bg-[#eef3f1] overflow-y-auto max-h-[820px]">
+
+          <!-- PANEL 1: DOCUMENTO ORIGINAL PREVIEW -->
+          <div id="panel-original" role="tabpanel" aria-labelledby="tab-original" class="hidden max-w-2xl mx-auto">
+            <div class="bg-white rounded-xl p-8 sm:p-10 shadow-md border border-slate-200/90 text-slate-800">
+              <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-6 text-xs text-slate-400 font-mono">
+                <span>FACULDADE DE CIÊNCIAS E TECNOLOGIA</span>
+                <span>PÁGINA 3</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-4 font-serif-brand">
+                Capítulo 2: Gestão de Processos e Escalonamento
+              </h2>
+              <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+                <p>
+                  Um processo em sistemas computacionais contemporâneos consiste fundamentalmente num programa em execução, compreendendo o seu espaço de endereçamento de memória, o contador de programa (PC), o registo de pilha e o conjunto de recursos associados atribuídos pelo núcleo (kernel) do sistema operativo.
+                </p>
+                <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 text-xs font-mono text-slate-600 my-4">
+                  Estado do Processo: NEW → READY ⇄ RUNNING → WAITING → TERMINATED
+                </div>
+                <p>
+                  O escalonador da CPU seleciona ciclicamente entre os processos em estado de prontidão (ready state) para alocação temporária do processador através de estratégias preemptivas ou não-preemptivas (ex.: First-Come First-Served, Shortest Job First, Round Robin e Filas Multinível com realimentação).
+                </p>
+                <p class="text-xs text-slate-500 italic mt-6 border-t border-slate-100 pt-3">
+                  (Visualização fiel do documento original carregado em formato PDF pelo utilizador)
+                </p>
+              </div>
+            </div>
+          <div id="notice-summary-hint" class="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-500 flex items-center justify-between"><div class="flex items-center gap-2"><span>💡</span><span>Para obter a versão resumida com perfis cognitivos, usa o painel lateral <strong>Configuração do Resumo</strong>.</span></div></div></div>
+
+          <!-- PANEL 2: RESUMO ADAPTADO (MAIN VIEW) -->
+          <div id="panel-summary" role="tabpanel" aria-labelledby="tab-summary" class="block max-w-3xl mx-auto space-y-4">
+
+            <!-- STATE: NO SUMMARY YET (Empty State) -->
+
+
+            <!-- STATE: SUMMARY IN PROGRESS (Generating) -->
+            <div id="state-summary-generating" class="block space-y-4"><div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-md"><div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-6"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl bg-[#f26e5e]/10 text-[#f26e5e] flex items-center justify-center font-bold text-sm"><svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></div><div><h3 class="text-sm font-bold text-slate-900 leading-tight">A gerar Resumo Adaptado para PHDA</h3><p class="text-xs text-slate-500 mt-0.5">Apontamentos de Sistemas Operativos · 12 páginas</p></div></div><div class="flex items-center gap-2"><span class="text-xs font-mono font-semibold text-[#f26e5e] bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">68% concluído</span><span class="text-xs text-slate-500 font-mono">~4 segundos restantes</span></div></div><div class="mb-6"><div class="flex justify-between items-center text-xs text-slate-600 mb-1.5 font-medium"><span>Progresso de processamento cognitivo</span><span class="font-mono font-semibold text-slate-800">Passo 2 de 3</span></div><div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden p-0.5 border border-slate-200"><div class="bg-[#f26e5e] h-full rounded-full transition-all duration-300 animate-pulse" style="width: 68%"></div></div></div><div class="space-y-3 mb-6"><div class="flex items-start gap-3 p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs"><span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">✓</span><div class="flex-1"><p class="font-bold text-emerald-900">Passo 1: Leitura e extração de texto concluída</p><p class="text-emerald-700 text-[11px] mt-0.5">12 páginas analisadas com OCR de alta precisão (sem perda de termos técnicos).</p></div></div><div class="flex items-start gap-3 p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-xs"><span class="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5 animate-spin">⏳</span><div class="flex-1"><p class="font-bold text-amber-900 flex items-center gap-1.5">Passo 2: Adaptação para PHDA em curso <span class="animate-pulse text-[10px] bg-amber-200/80 text-amber-900 px-1.5 py-0.5 rounded font-mono">A correr</span></p><p class="text-amber-800 text-[11px] mt-0.5">A estruturar conceitos em blocos atómicos, bullet points com realce e sumário nuclear de 10 segundos.</p></div></div><div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs opacity-75"><span class="w-5 h-5 rounded-full bg-slate-300 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">3</span><div class="flex-1"><p class="font-semibold text-slate-700">Passo 3: Síntese e formatação visual</p><p class="text-slate-500 text-[11px] mt-0.5">Geração dos cartões de comparação (Round Robin vs. SJF) e metadados de estudo.</p></div></div></div><div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-2 text-xs text-slate-500"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Motor local ativo com garantia de privacidade</span></div><button type="button" onclick="setScenario('s3')" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-rose-200 transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> Cancelar geração</button></div></div></div>
+
+            <!-- STATE: SUMMARY COMPLETED & DISPLAYED (Active by default) -->
+            <div id="state-summary-ready" class="hidden space-y-4">
+
+              <!-- AI Disclaimer Banner (Obligatory requirement) -->
+              <div class="bg-amber-50/90 border border-amber-200/90 rounded-xl p-3 sm:p-3.5 flex items-start gap-3 shadow-xs">
+                <span class="text-amber-600 text-base mt-0.5" aria-hidden="true">⚠️</span>
+                <div class="text-xs">
+                  <p class="font-semibold text-amber-900 leading-tight">
+                    Aviso: Resumo gerado por Inteligência Artificial (IA)
+                  </p>
+                  <p class="text-amber-700/90 text-[11px] mt-0.5">
+                    Revê sempre a matéria com base nas fontes e bibliografia oficiais da unidade curricular.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Main Summary Rendered Document Card -->
+              <article class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200/90 text-slate-800">
+
+                <!-- Summary Card Top Bar with Context Tags -->
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      ✓ Resumo Concluído
+                    </span>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600">
+                      Perfil: PHDA (Foco &amp; Bullets)
+                    </span>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600">
+                      PT-PT
+                    </span>
+                  </div>
+
+                  <!-- In-Summary Direct Actions: Download & Save (Key requirement) -->
+                  <div class="flex items-center gap-2">
+                    <a href="#download-summary" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg border border-slate-200 transition">
+                      <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                      Descarregar Resumo PDF
+                    </a>
+
+                    <!-- Save to Library Button with dynamic states -->
+                    <button type="button" id="btn-save-summary" onclick="triggerSaveSummary()" class="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#f26e5e] hover:bg-[#e05b4b] px-3.5 py-1.5 rounded-lg shadow-sm transition">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+                      <span id="label-save-summary">Guardar na Biblioteca</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Feedback status of Saving operation -->
+                <div id="save-status-container" class="mb-4">
+                  <!-- Live state pill: changes via JS -->
+                  <div id="save-status-badge" class="hidden text-xs py-1.5 px-3 rounded-lg flex items-center justify-between gap-2 border">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+
+                <!-- Structured Neuro-Inclusive Summary Content -->
+                <div class="space-y-5 text-sm">
+
+                  <div class="bg-rose-50/50 p-4 rounded-xl border border-rose-100">
+                    <span class="text-xs uppercase font-extrabold tracking-wider text-[#f26e5e] block mb-1">
+                      💡 Conceito Nuclear em 10 Segundos
+                    </span>
+                    <p class="text-slate-800 font-medium leading-relaxed">
+                      O sistema operativo gere e partilha os recursos físicos do computador (CPU, memória e periféricos) para permitir a execução segura e coordenada de múltiplas aplicações.
+                    </p>
+                  </div>
+
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900 mb-2 font-serif-brand flex items-center gap-2">
+                      <span class="w-1.5 h-4 bg-[#f26e5e] rounded-full inline-block"></span>
+                      1. O que é um Processo?
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed mb-3">
+                      Ao contrário de um programa (que é passivo no disco), o <strong>processo</strong> é uma entidade ativa em execução com o seu próprio espaço de memória protegido.
+                    </p>
+                    <ul class="space-y-2 text-slate-700 list-none pl-1">
+                      <li class="flex items-start gap-2">
+                        <span class="text-emerald-500 font-bold mt-0.5">▸</span>
+                        <span><strong>Espaço de endereçamento:</strong> código binário, variáveis globais, heap e pilha (stack).</span>
+                      </li>
+                      <li class="flex items-start gap-2">
+                        <span class="text-emerald-500 font-bold mt-0.5">▸</span>
+                        <span><strong>Bloco de Controlo do Processo (PCB):</strong> guarda o registo de estado do processo quando a CPU alterna de tarefa.</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900 mb-2 font-serif-brand flex items-center gap-2">
+                      <span class="w-1.5 h-4 bg-[#f26e5e] rounded-full inline-block"></span>
+                      2. Escalonamento da CPU (Ideias-chave)
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                      <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <h4 class="text-xs font-bold text-slate-900 mb-1">Round Robin (RR)</h4>
+                        <p class="text-xs text-slate-600">Aloca um intervalo de tempo fixo (quantum). Justo e amplamente usado em sistemas interativos.</p>
+                      </div>
+                      <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <h4 class="text-xs font-bold text-slate-900 mb-1">Shortest Job First (SJF)</h4>
+                        <p class="text-xs text-slate-600">Executa primeiro processos mais curtos. Minimiza o tempo médio de espera, mas pode causar starvation.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>Síntese baseada nas páginas 1 a 12</span>
+                    <span class="font-mono">ID: #RES-SO-2026-V1</span>
+                  </div>
+
+                </div>
+              </article>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- RIGHT: PAINEL DE ASSISTÊNCIA ADAPTADA                    -->
+      <!-- ======================================================== -->
+      <aside class="lg:col-span-5 xl:col-span-4 bg-[#fafcfb] p-4 sm:p-5 flex flex-col gap-4 overflow-y-auto max-h-[820px]" aria-label="Painel de assistência adaptada">
+
+        <!-- PANEL SECTION 1: CONFIGURAÇÃO DO RESUMO ADAPTADO -->
+        <section class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/90" aria-labelledby="heading-summary-config">
+          <header class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2.5">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-lg bg-[#f26e5e]/10 text-[#f26e5e] flex items-center justify-center font-bold text-xs">
+                ⚡
+              </div>
+              <h2 id="heading-summary-config" class="text-sm font-bold text-slate-900">Configuração do Resumo</h2>
+            </div>
+            <span id="config-status-tag" class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 animate-pulse" style="opacity: 0;">A processar...</span>
+          </header>
+
+          <form class="space-y-3" onsubmit="event.preventDefault(); triggerGenerateSummary();">
+            <!-- Tipo de resumo -->
+            <div>
+              <label for="summary-profile" class="block text-xs font-semibold text-slate-700 mb-1">Tipo de resumo (Perfil cognitivo)</label>
+              <select id="summary-profile" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 font-medium text-slate-800 focus:bg-white transition">
+                <option value="geral">Geral (Equilibrado)</option>
+                <option value="phda" selected="">Adaptado a PHDA (Bullets &amp; Síntese Rápida)</option>
+                <option value="dislexia">Adaptado a dislexia (Estrutura Aberta)</option>
+                <option value="misto">PHDA e dislexia (Hiperfoco)</option>
+              </select>
+            </div>
+
+            <!-- Idioma & Extensão em 2 colunas -->
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="summary-language" class="block text-xs font-semibold text-slate-700 mb-1">Idioma</label>
+                <select id="summary-language" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 font-medium text-slate-800 focus:bg-white transition">
+                  <option selected="">Português (Portugal)</option>
+                  <option>English (UK)</option>
+                </select>
+              </div>
+              <div>
+                <label for="summary-length" class="block text-xs font-semibold text-slate-700 mb-1">Extensão</label>
+                <select id="summary-length" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 font-medium text-slate-800 focus:bg-white transition">
+                  <option>Curto (1 pág.)</option>
+                  <option selected="">Médio (2 pág.)</option>
+                  <option>Detalhado (Extenso)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Opções adicionais e autorização -->
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" checked="" class="mt-0.5 rounded text-[#f26e5e] focus:ring-[#f26e5e]">
+                <span>Incluir descrição e síntese de gráficos/tabelas</span>
+              </label>
+
+              <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" checked="" class="mt-0.5 rounded text-[#f26e5e] focus:ring-[#f26e5e]">
+                <span>Autorizo envio de páginas ao Google Cloud para OCR</span>
+              </label>
+              <p class="text-[11px] text-slate-400 pl-5">
+                Sem esta autorização, é usado estritamente o motor local.
+              </p>
+            </div>
+
+            <!-- Botão de gerar novo resumo -->
+            <div class="pt-2">
+              <button type="button" disabled="" aria-busy="true" class="w-full py-2 bg-slate-700 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2 shadow-sm cursor-wait border border-slate-600"><svg class="w-3.5 h-3.5 animate-spin text-[#f26e5e]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>A gerar resumo...</span></button>
+            </div>
+          </form>
+        </section>
+
+        <!-- PANEL SECTION 2: LEITURA EM VOZ ALTA (ÁUDIO) -->
+        <!-- Explicit requirement: clearly indicate whether audio refers to Original or Resumo -->
+        <section class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/90" aria-labelledby="heading-audio-card">
+          <header class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2.5">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xs">
+                🎧
+              </div>
+              <h2 id="heading-audio-card" class="text-sm font-bold text-slate-900">Leitura em Voz Alta (Áudio)</h2>
+            </div>
+            <span id="audio-status-pill" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+              Pronto a ouvir
+            </span>
+          </header>
+
+          <!-- Source Selector: Original vs. Resumo (Explicitly requested) -->
+          <div class="mb-3">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Fonte do Áudio (O que vais ouvir):
+            </label>
+            <div role="radiogroup" aria-label="Fonte do áudio" class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="audio-source" value="summary" checked="" onchange="changeAudioSource('summary')" class="peer sr-only">
+                <div class="p-2 rounded-lg border border-slate-200 peer-checked:border-[#f26e5e] peer-checked:bg-rose-50/40 text-center transition">
+                  <span class="block text-xs font-bold text-slate-800 peer-checked:text-[#f26e5e]">⚡ Resumo Atual</span>
+                  <span class="text-[10px] text-slate-500 block">Sincronizado com PHDA</span>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="audio-source" value="original" onchange="changeAudioSource('original')" class="peer sr-only">
+                <div class="p-2 rounded-lg border border-slate-200 peer-checked:border-slate-800 peer-checked:bg-slate-100 text-center transition">
+                  <span class="block text-xs font-bold text-slate-800">📄 Doc. Original</span>
+                  <span class="text-[10px] text-slate-500 block">Leitura na íntegra (12 p.)</span>
+                </div>
+              </label>
+            </div>
+            <p id="audio-source-notice" class="text-[11px] text-slate-500 mt-1.5 flex items-center gap-1">
+              <span class="text-emerald-600">●</span>
+              <span>Áudio associado ao <strong>Resumo Atual</strong> (Português de Portugal, cadência suave).</span>
+            </p>
+          </div>
+
+          <!-- AUDIO STATE A: PREPARING (Generating audio) -->
+          <div id="audio-state-preparing" class="hidden p-4 bg-slate-50 rounded-xl border border-slate-200 text-center">
+            <div class="flex items-center justify-center gap-1 h-6 mb-2">
+              <div class="wave-bar w-1 bg-[#f26e5e] rounded-full"></div>
+              <div class="wave-bar w-1 bg-[#f26e5e] rounded-full"></div>
+              <div class="wave-bar w-1 bg-[#f26e5e] rounded-full"></div>
+              <div class="wave-bar w-1 bg-[#f26e5e] rounded-full"></div>
+              <div class="wave-bar w-1 bg-[#f26e5e] rounded-full"></div>
+            </div>
+            <p class="text-xs font-semibold text-slate-800">A preparar faixa de áudio...</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">A sintetizar locução serena em PT-PT</p>
+          </div>
+
+          <!-- AUDIO STATE B: ERROR (Failed with retry) -->
+          <div id="audio-state-error" class="hidden p-3.5 bg-rose-50 rounded-xl border border-rose-200">
+            <div class="flex items-start gap-2.5">
+              <span class="text-rose-600 text-sm mt-0.5" aria-hidden="true">✕</span>
+              <div class="text-xs flex-1">
+                <p class="font-bold text-rose-900">Erro na síntese de áudio</p>
+                <p class="text-rose-700 text-[11px] mt-0.5">
+                  Não foi possível ligar ao serviço de voz. Verifica a ligação à rede.
+                </p>
+                <button type="button" onclick="setAudioState('ready')" class="mt-2 text-xs font-bold text-rose-900 bg-white hover:bg-rose-100 border border-rose-300 px-3 py-1 rounded-md transition shadow-xs">
+                  Tentar novamente
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- AUDIO STATE C: READY (Playback controls visible) -->
+          <div id="audio-state-ready" class="block space-y-3">
+
+            <!-- Accessible Custom Audio Player UI -->
+            <div class="bg-slate-900 text-white rounded-xl p-3.5 shadow-inner">
+
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <button type="button" id="btn-audio-play" onclick="toggleAudioPlay()" aria-label="Reproduzir áudio" class="w-8 h-8 rounded-full bg-[#f26e5e] hover:bg-[#e05b4b] text-white flex items-center justify-center shadow transition text-xs">
+                    <span id="play-icon">▶</span>
+                  </button>
+                  <div>
+                    <span class="text-xs font-semibold block text-slate-100 leading-none">Áudio do Resumo</span>
+                    <span class="text-[10px] text-slate-400">Voz Serena (Lisboa / Coimbra)</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1 text-[11px] font-mono text-slate-300 bg-slate-800 px-2 py-0.5 rounded">
+                  <span id="audio-cur-time">01:14</span> / <span>03:45</span>
+                </div>
+              </div>
+
+              <!-- Keyboard operable timeline slider -->
+              <div class="space-y-1">
+                <label for="audio-seek" class="sr-only">Posição de reprodução</label>
+                <input type="range" id="audio-seek" min="0" max="100" value="32" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-[#f26e5e]">
+                <div class="flex justify-between text-[10px] text-slate-400">
+                  <button type="button" class="hover:text-slate-200">↺ -10s</button>
+                  <span>Velocidade: 1.0x</span>
+                  <button type="button" class="hover:text-slate-200">↻ +10s</button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Dedicated Action to Save Audio Separately (Explicit requirement) -->
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-[11px] text-slate-500 font-medium">Ficheiro MP3 (6.2 MB)</span>
+
+              <button type="button" id="btn-save-audio" onclick="triggerSaveAudio()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg border border-slate-200 transition">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                <span id="label-save-audio">Guardar Áudio na Biblioteca</span>
+              </button>
+            </div>
+
+            <p id="audio-save-feedback" class="text-[11px] text-emerald-600 font-medium hidden">
+              ✓ Áudio do Resumo guardado com sucesso na tua biblioteca pessoal!
+            </p>
+          </div>
+
+        </section>
+
+        <!-- PANEL SECTION 3: INFORMAÇÃO & METADADOS DA SEBENTA -->
+        <section class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 text-xs text-slate-600 space-y-2">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Carregado por:</span>
+            <span class="font-semibold text-slate-800">Gonçalo Santos (FCUP)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Verificação:</span>
+            <span class="text-emerald-700 font-medium">Validado por 3 colegas</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Última atualização:</span>
+            <span>Há 2 dias</span>
+          </div>
+        </section>
+
+      </aside>
+
+    </div>
+
+    <!-- MODAL FOOTER: Accessibility Status & Quick Actions -->
+    <footer class="bg-slate-100 border-t border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-3">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="font-medium text-slate-700">Modo de Acessibilidade Ativo:</span>
+        <span class="text-slate-500">Navegação total por teclado (<kbd class="px-1 py-0.5 bg-white border border-slate-300 rounded font-mono text-[10px]">Tab</kbd>, <kbd class="px-1 py-0.5 bg-white border border-slate-300 rounded font-mono text-[10px]">Espaço</kbd>, <kbd class="px-1 py-0.5 bg-white border border-slate-300 rounded font-mono text-[10px]">Esc</kbd>)</span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <span class="text-slate-500">Armazenamento disponível: <strong>3.8 GB / 5.0 GB</strong></span>
+        <button type="button" class="text-slate-700 font-semibold hover:text-[#f26e5e] transition">
+          Guia de Atalhos
+        </button>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- JAVASCRIPT: Logic to support full interactive walkthrough of the 6 requested states -->
+  <script>
+    // State Tracker
+    const state = {
+      activeTab: 'summary', // 'original' or 'summary'
+      hasSummary: true,
+      summaryGenerating: false,
+      summarySaved: 'idle', // 'idle', 'saving', 'saved', 'error'
+      audioState: 'ready', // 'preparing', 'ready', 'error'
+      audioSource: 'summary', // 'summary' or 'original'
+      audioPlaying: false,
+      font: 'default'
+    };
+
+    // 1. Switch Main Tabs (Preserves state seamlessly as requested)
+    function switchMainTab(target) {
+      state.activeTab = target;
+      const tabOriginal = document.getElementById('tab-original');
+      const tabSummary = document.getElementById('tab-summary');
+      const panelOriginal = document.getElementById('panel-original');
+      const panelSummary = document.getElementById('panel-summary');
+      const counterLabel = document.getElementById('page-counter-label');
+
+      if (target === 'original') {
+        tabOriginal.className = "tab-btn px-4 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 tab-active";
+        tabOriginal.setAttribute('aria-selected', 'true');
+        tabOriginal.setAttribute('tabindex', '0');
+
+        tabSummary.className = "tab-btn px-4 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 tab-inactive";
+        tabSummary.setAttribute('aria-selected', 'false');
+        tabSummary.setAttribute('tabindex', '-1');
+
+        panelOriginal.classList.remove('hidden');
+        panelSummary.classList.add('hidden');
+        counterLabel.textContent = "Pág. 3 / 12 (Original)";
+      } else {
+        tabSummary.className = "tab-btn px-4 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 tab-active";
+        tabSummary.setAttribute('aria-selected', 'true');
+        tabSummary.setAttribute('tabindex', '0');
+
+        tabOriginal.className = "tab-btn px-4 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 tab-inactive";
+        tabOriginal.setAttribute('aria-selected', 'false');
+        tabOriginal.setAttribute('tabindex', '-1');
+
+        panelOriginal.classList.add('hidden');
+        panelSummary.classList.remove('hidden');
+        counterLabel.textContent = "Pág. 1 / 2 (Resumo)";
+      }
+    }
+
+    // 2. Summary Generation Flow
+    function triggerGenerateSummary() {
+      // Show generating
+      document.getElementById('state-summary-empty').classList.add('hidden');
+      document.getElementById('state-summary-ready').classList.add('hidden');
+      document.getElementById('state-summary-generating').classList.remove('hidden');
+      document.getElementById('config-status-tag').textContent = "A gerar...";
+      document.getElementById('config-status-tag').className = "text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200";
+
+      setTimeout(() => {
+        document.getElementById('state-summary-generating').classList.add('hidden');
+        document.getElementById('state-summary-ready').classList.remove('hidden');
+        document.getElementById('config-status-tag').textContent = "Concluído";
+        document.getElementById('config-status-tag').className = "text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200";
+        document.getElementById('tab-summary-badge').textContent = "Gerado";
+        document.getElementById('tab-summary-badge').className = "text-[10px] uppercase font-bold tracking-wider py-0.5 px-1.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200";
+        state.hasSummary = true;
+      }, 1200);
+    }
+
+    // 3. Save Summary to Library with Live Feedback
+    function triggerSaveSummary() {
+      const btn = document.getElementById('btn-save-summary');
+      const label = document.getElementById('label-save-summary');
+      const badge = document.getElementById('save-status-badge');
+
+      // State: Saving...
+      btn.disabled = true;
+      btn.className = "inline-flex items-center gap-1.5 text-xs font-bold text-white bg-slate-500 px-3.5 py-1.5 rounded-lg transition cursor-wait";
+      label.textContent = "A guardar na biblioteca...";
+
+      badge.className = "text-xs py-1.5 px-3 rounded-lg flex items-center justify-between gap-2 border bg-blue-50 border-blue-200 text-blue-800";
+      badge.innerHTML = `<span>⏳ A sincronizar o resumo com a tua coleção académica...</span>`;
+      badge.classList.remove('hidden');
+
+      setTimeout(() => {
+        // State: Saved!
+        btn.disabled = false;
+        btn.className = "inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 px-3.5 py-1.5 rounded-lg border border-emerald-300 transition";
+        label.textContent = "✓ Resumo Guardado";
+
+        badge.className = "text-xs py-1.5 px-3 rounded-lg flex items-center justify-between gap-2 border bg-emerald-50 border-emerald-200 text-emerald-800";
+        badge.innerHTML = `
+          <span>✓ <strong>Resumo guardado com sucesso</strong> na tua pasta de <em>Sistemas Operativos</em>!</span>
+          <button type="button" onclick="document.getElementById('save-status-badge').classList.add('hidden')" class="text-emerald-700 hover:text-emerald-900 font-bold ml-2">✕</button>
+        `;
+      }, 1000);
+    }
+
+    // 4. Save Audio separately
+    function triggerSaveAudio() {
+      const btn = document.getElementById('btn-save-audio');
+      const label = document.getElementById('label-save-audio');
+      const feedback = document.getElementById('audio-save-feedback');
+
+      label.textContent = "A guardar áudio...";
+      btn.disabled = true;
+
+      setTimeout(() => {
+        label.textContent = "✓ Áudio Guardado";
+        btn.disabled = false;
+        btn.className = "inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-300 transition";
+        feedback.classList.remove('hidden');
+      }, 800);
+    }
+
+    // 5. Audio Source Change (Resumo vs Original)
+    function changeAudioSource(source) {
+      state.audioSource = source;
+      const notice = document.getElementById('audio-source-notice');
+      if (source === 'summary') {
+        notice.innerHTML = `<span class="text-emerald-600">●</span> <span>Áudio associado ao <strong>Resumo Atual</strong> (Português de Portugal, cadência rápida adaptada a PHDA).</span>`;
+      } else {
+        notice.innerHTML = `<span class="text-blue-600">●</span> <span>Áudio associado ao <strong>Documento Original</strong> (Leitura linear dos 12 capítulos).</span>`;
+      }
+    }
+
+    // 6. Play / Pause audio demo
+    function toggleAudioPlay() {
+      state.audioPlaying = !state.audioPlaying;
+      const icon = document.getElementById('play-icon');
+      if (state.audioPlaying) {
+        icon.textContent = "❚❚";
+      } else {
+        icon.textContent = "▶";
+      }
+    }
+
+    // 7. Audio State Setter (Preparing, Ready, Error)
+    function setAudioState(st) {
+      state.audioState = st;
+      const preparing = document.getElementById('audio-state-preparing');
+      const ready = document.getElementById('audio-state-ready');
+      const error = document.getElementById('audio-state-error');
+      const pill = document.getElementById('audio-status-pill');
+
+      preparing.classList.add('hidden');
+      ready.classList.add('hidden');
+      error.classList.add('hidden');
+
+      if (st === 'preparing') {
+        preparing.classList.remove('hidden');
+        pill.textContent = "A preparar áudio...";
+        pill.className = "text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200";
+      } else if (st === 'error') {
+        error.classList.remove('hidden');
+        pill.textContent = "Falha no áudio";
+        pill.className = "text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200";
+      } else {
+        ready.classList.remove('hidden');
+        pill.textContent = "Pronto a ouvir";
+        pill.className = "text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200";
+      }
+    }
+
+    // 8. Scenario Quick Switcher (For user testing of all 6 requested states)
+    function setScenario(sc) {
+      // Highlight button
+      document.querySelectorAll('.scenario-btn').forEach(b => {
+        b.className = "scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-slate-700 text-slate-200 hover:bg-slate-600 border border-slate-600";
+      });
+      const currentBtn = document.getElementById('btn-' + sc);
+      if (currentBtn) {
+        currentBtn.className = "scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-[#f26e5e] text-white border border-[#f26e5e] shadow-sm";
+      }
+
+      if (sc === 's1') {
+        // 1. Original aberto, sem resumo criado
+        switchMainTab('original');
+        document.getElementById('state-summary-empty').classList.remove('hidden');
+        document.getElementById('state-summary-ready').classList.add('hidden');
+        document.getElementById('state-summary-generating').classList.add('hidden');
+        document.getElementById('tab-summary-badge').textContent = "Pendente";
+        document.getElementById('tab-summary-badge').className = "text-[10px] uppercase font-bold tracking-wider py-0.5 px-1.5 rounded bg-slate-200 text-slate-700";
+        setAudioState('ready');
+      } else if (sc === 's2') {
+        // 2. Resumo em geração
+        switchMainTab('summary');
+        document.getElementById('state-summary-empty').classList.add('hidden');
+        document.getElementById('state-summary-ready').classList.add('hidden');
+        document.getElementById('state-summary-generating').classList.remove('hidden');
+        document.getElementById('config-status-tag').textContent = "A gerar...";
+        setAudioState('preparing');
+      } else if (sc === 's3') {
+        // 3. Resumo concluído e aberto
+        switchMainTab('summary');
+        document.getElementById('state-summary-empty').classList.add('hidden');
+        document.getElementById('state-summary-generating').classList.add('hidden');
+        document.getElementById('state-summary-ready').classList.remove('hidden');
+        document.getElementById('config-status-tag').textContent = "Concluído";
+        setAudioState('ready');
+      } else if (sc === 's4') {
+        // 4. Alternância entre Original e Resumo sem perder o resultado
+        // Open original but keep summary ready
+        switchMainTab('original');
+        document.getElementById('state-summary-empty').classList.add('hidden');
+        document.getElementById('state-summary-generating').classList.add('hidden');
+        document.getElementById('state-summary-ready').classList.remove('hidden');
+      } else if (sc === 's5') {
+        // 5. Resumo a ser guardado e guardado
+        switchMainTab('summary');
+        document.getElementById('state-summary-ready').classList.remove('hidden');
+        triggerSaveSummary();
+      } else if (sc === 's6') {
+        // 6. Áudio a ser preparado, pronto e com erro
+        switchMainTab('summary');
+        setAudioState('error');
+      }
+    }
+
+    // Toggle Font for Accessibility
+    function toggleFont(f) {
+      state.font = f;
+      const bDef = document.getElementById('btn-font-default');
+      const bDys = document.getElementById('btn-font-dyslexic');
+      if (f === 'dyslexic') {
+        bDef.setAttribute('aria-pressed', 'false');
+        bDef.className = "px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition";
+        bDys.setAttribute('aria-pressed', 'true');
+        bDys.className = "px-2.5 py-1 rounded-md font-medium text-slate-200 bg-slate-700 shadow-sm transition";
+        document.body.style.fontFamily = 'Comic Sans MS, sans-serif'; // Dyslexia fallback approximation
+      } else {
+        bDys.setAttribute('aria-pressed', 'false');
+        bDys.className = "px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition";
+        bDef.setAttribute('aria-pressed', 'true');
+        bDef.className = "px-2.5 py-1 rounded-md font-medium text-slate-200 bg-slate-700 shadow-sm transition";
+        document.body.style.fontFamily = "'Plus Jakarta Sans', system-ui, sans-serif";
+      }
+    }
+  </script>
+
+
+
+
+</body></html>

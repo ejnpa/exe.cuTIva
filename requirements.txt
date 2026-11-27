@@ -141,3 +141,4 @@ yarl==1.25.1
 weasyprint
 gunicorn
 google-cloud-storage
+google-cloud-vision

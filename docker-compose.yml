@@ -27,6 +27,7 @@ services:
     env_file: .env
     volumes: 
       - media_data:/app/media
+      - /home/emanuel/.secrets/google-vision-sa.json:/run/secrets/google-vision-sa.json:ro
     depends_on: 
       db:
         condition: service_healthy

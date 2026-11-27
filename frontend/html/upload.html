@@ -8,13 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/upload.css">
-  <link rel="stylesheet" href="../css/components.css?v=20261119-7">
-  <script src="../js/theme.js"></script>
-  <script src="../js/config.js"></script>
-  <script src="../js/language.js?v=20261119-2"></script>
-  <script src="../js/readingOptions.js?v=20261119-2"></script>
-  <script src="../js/components.js?v=20261119-9"></script>
+  <link rel="stylesheet" href="../css/upload.css?v=20261122-1">
+  <link rel="stylesheet" href="../css/components.css?v=20261125-1">
+  <script src="../js/core/theme.js"></script>
+  <script src="../js/core/config.js"></script>
+  <script src="../js/core/language.js?v=20261125-8"></script>
+  <script src="../js/core/readingOptions.js?v=20261119-2"></script>
+  <script src="../js/components/components.js?v=20261125-6"></script>
 </head>
 <body class="upload-page">
   <a class="upload-skip-link" href="#main-content">Saltar para o formulário</a>
@@ -23,51 +23,53 @@
       <p class="upload-eyebrow" data-i18n="upload-comunidade">Comunidade exe.cuTIva</p>
       <h1 id="upload-title" data-i18n="upload-titulo">Partilhar apontamento</h1>
       <p class="upload-intro" data-i18n="upload-desc">Ajuda outros estudantes com os teus materiais de estudo.</p>
+      <p id="academic-structure-status" class="upload-message" role="status" aria-live="polite" hidden data-i18n="upload-structure-loading">A carregar escolas, cursos e disciplinas…</p>
 
-      <form id="form-upload" class="upload-form">
+      <form id="form-upload" class="upload-form" data-academic-cascade>
         <div class="upload-field">
           <label for="titulo" data-i18n="label-titulo">Título</label>
           <input id="titulo" name="title" type="text" placeholder="Ex.: Resumo de Redes — Capítulo 1" required>
         </div>
         <div class="upload-field">
           <label for="escola" data-i18n="label-escola">Escola superior</label>
-          <select id="escola" name="school" required>
+          <select id="escola" name="school" data-academic-field="school" required disabled>
             <option value="" selected data-i18n="opt-escola">Seleciona a escola…</option>
           </select>
         </div>
         <div class="upload-field">
           <label for="curso" data-i18n="label-curso">Curso</label>
-          <select id="curso" name="course" required disabled>
+          <select id="curso" name="course" data-academic-field="course" required disabled>
             <option value="" selected data-i18n="opt-curso">Seleciona primeiro uma escola…</option>
           </select>
         </div>
         <div class="upload-field">
           <label for="ano" data-i18n="label-ano">Ano letivo</label>
-          <select id="ano" name="year" required disabled>
+          <select id="ano" name="year" data-academic-field="year" required disabled>
             <option value="" selected data-i18n="opt-ano">Seleciona primeiro um curso…</option>
           </select>
         </div>
         <div class="upload-field">
           <label for="disciplina" data-i18n="label-disciplina">Disciplina</label>
-          <select id="disciplina" name="subject" required disabled>
+          <select id="disciplina" name="subject" data-academic-field="subject" required disabled>
             <option value="" selected data-i18n="opt-disciplina">Seleciona primeiro o ano…</option>
           </select>
         </div>
         <div class="upload-field upload-file-field">
-          <label for="ficheiro_pdf" data-i18n="label-ficheiro">Ficheiro PDF</label>
-          <input id="ficheiro_pdf" name="file" type="file" accept=".pdf,application/pdf" required>
+          <label for="ficheiro_pdf" data-i18n="label-ficheiro">Ficheiro PDF ou PNG</label>
+          <input id="ficheiro_pdf" name="file" type="file" accept=".pdf,.png,application/pdf,image/png" aria-describedby="upload-file-types" required>
+          <p id="upload-file-types" data-i18n="upload-file-types">Formatos aceites: PDF e PNG.</p>
         </div>
         <p id="mensagem-upload" class="upload-message" role="status" aria-live="polite" hidden></p>
-        <button id="btn-submeter" class="upload-submit" type="submit">
+        <button id="btn-submeter" class="upload-submit" type="submit" disabled>
           <span data-i18n="btn-submeter">Submeter apontamento</span><span aria-hidden="true">→</span>
         </button>
       </form>
     </section>
   </main>
-  <script src="../js/auth.js"></script>
-  <script src="../js/services/notesService.js"></script>
-  <script src="../js/cascade.js"></script>
-  <script src="../js/UI.js"></script>
-  <script src="../js/upload.js"></script>
+  <script src="../js/core/auth.js"></script>
+  <script src="../js/services/notesService.js?v=20261125-2"></script>
+  <script src="../js/components/cascade.js?v=20261122-3"></script>
+  <script src="../js/core/UI.js"></script>
+  <script src="../js/pages/upload.js?v=20261122-1"></script>
 </body>
 </html>

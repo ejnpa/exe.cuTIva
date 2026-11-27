@@ -103,9 +103,7 @@ function renderMyNotes(grid){
                             aria-pressed="${liked}"
                             aria-label="Gostos: ${likes}. Alterar gosto."
                         >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                            </svg>
+                            <span class="material-symbols-outlined like-icon" aria-hidden="true">${liked ? 'thumb_up' : 'thumb_up_off_alt'}</span>
                             <span class="like-count">${likes}</span>
                         </button>
 
@@ -167,6 +165,8 @@ async function toggleNoteLike(button, noteId){
         note.likes = Number(result.likes_count);
 
         button.classList.toggle('is-liked', note.liked_by_user);
+        const icon = button.querySelector('.like-icon');
+        if (icon) icon.textContent = note.liked_by_user ? 'thumb_up' : 'thumb_up_off_alt';
         button.setAttribute('aria-pressed', String(note.liked_by_user));
         button.setAttribute('aria-label', `Gostos: ${note.likes}. Alterar gosto`);
 

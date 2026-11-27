@@ -21,6 +21,7 @@ class Notes(Base):
                 cascade="all, delete-orphan",
                 passive_deletes=True
     )
+    visibility_status = Column(String(20), nullable= False, default="visible",index=True)
 
 class NoteLike(Base):
     __tablename__ = "note_like"

@@ -81,3 +81,12 @@ def get_current_user(
 
     return user
 
+def get_current_moderator(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    if current_user.role != "moderator":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Apenas moderadores podem executar esta ação.",
+        )
+    return current_user

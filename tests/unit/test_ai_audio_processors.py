@@ -1,9 +1,11 @@
 import io
 import sys
+import base64
 from types import SimpleNamespace
 
 import pytest
 import requests
+from PIL import Image
 
 from executiva.ai.messages import AImessages
 from executiva.ai.service import AIAccessibilityService
@@ -24,8 +26,8 @@ def test_ai_service_normalizes_ollama_url(monkeypatch):
     assert service.model == "llama3"
 
 
-@pytest.mark.parametrize("text", [None, "", "   ", "curto"])
-def test_ai_service_rejeita_texto_vazio_ou_curto(text):
+@pytest.mark.parametrize("text", [None, "", "   "])
+def test_ai_service_rejeita_texto_vazio(text):
     service = AIAccessibilityService()
 
     assert service.adapt_text(text) == AImessages.ERROR_EXTRACTION
@@ -54,25 +56,24 @@ def test_ai_service_envia_prompt_e_devolve_conteudo(monkeypatch):
     assert captured["url"] == service.ollama_url
     assert captured["payload"]["model"] == service.model
     assert captured["payload"]["stream"] is False
-    assert captured["payload"]["messages"][1]["content"].endswith(
-        "Texto de teste suficientemente longo.\n\"\"\"\n\nProduz apenas o resumo adaptado, sem preâmbulos."
-    )
-    assert captured["timeout"] == 60
+    assert "Texto de teste suficientemente longo." in captured["payload"]["messages"][1]["content"]
+    assert "tópicos curtos e objetivos" in captured["payload"]["messages"][0]["content"]
+    assert captured["timeout"] == 120
 
 
-def test_ai_service_limita_texto_a_4000_caracteres(monkeypatch):
+def test_ai_service_divide_texto_longo_em_blocos_e_sintetiza(monkeypatch):
     service = AIAccessibilityService()
-    captured = {}
+    requests_sent = []
 
     class FakeResponse:
         def raise_for_status(self):
             pass
 
         def json(self):
-            return {"message": {"content": "resumo"}}
+            return {"message": {"content": f"resumo-{len(requests_sent)}"}}
 
     def fake_post(url, json, timeout):
-        captured["user_message"] = json["messages"][1]["content"]
+        requests_sent.append(json["messages"][1]["content"])
         return FakeResponse()
 
     monkeypatch.setattr("executiva.ai.service.requests.post", fake_post)
@@ -80,8 +81,26 @@ def test_ai_service_limita_texto_a_4000_caracteres(monkeypatch):
 
     service.adapt_text(text)
 
-    # Isola o texto entre os delimitadores para não contar o "x" de "Texto".
-    assert f'\n{"x" * 4000}\n"""' in captured["user_message"]
+    assert len(requests_sent) == 3
+    first_chunks = [
+        message.split('"""\n', 1)[1].rsplit('\n"""', 1)[0]
+        for message in requests_sent[:2]
+    ]
+    assert all(len(chunk) <= service.CHUNK_CHARS for chunk in first_chunks)
+    assert "".join(first_chunks) == text
+
+
+def test_summary_prompt_respeita_perfil_e_idioma():
+    prompt = AImessages.build_summary_prompt(
+        profile="adhd",
+        language="en",
+        length="short",
+    )
+
+    assert "Write exclusively in English" in prompt
+    assert "FORMATAÇÃO OBRIGATÓRIA PARA PHDA" in prompt
+    assert "Key point" in prompt
+    assert "resumo curto" in prompt
 
 
 @pytest.mark.parametrize(
@@ -170,15 +189,17 @@ def test_vision_ocr_envia_imagem_ao_ollama_e_devolve_transcricao(monkeypatch):
 
     monkeypatch.setattr("executiva.ai.vision_ocr.requests.post", fake_post)
 
-    result = service.transcribe_page(b"png-da-pagina")
+    image_buffer = io.BytesIO()
+    Image.new("RGB", (2, 2), color="white").save(image_buffer, format="PNG")
+    result = service.transcribe_page(image_buffer.getvalue())
 
     assert result == "Texto manuscrito"
     assert captured["url"] == service.chat_url
     assert captured["payload"]["model"] == service.model
     assert captured["payload"]["stream"] is False
-    assert captured["payload"]["messages"][0]["images"] == [
-        "cG5nLWRhLXBhZ2luYQ=="
-    ]
+    encoded_image = captured["payload"]["messages"][0]["images"][0]
+    converted_image = Image.open(io.BytesIO(base64.b64decode(encoded_image)))
+    assert converted_image.format == "JPEG"
     assert captured["timeout"] == (5, 45)
 
 
@@ -273,6 +294,45 @@ def test_text_extractor_devolve_vazio_se_motor_pdf_ausente(monkeypatch):
     monkeypatch.setattr(text_extractor, "pdfium", None)
 
     assert text_extractor.extract_text_from_file(b"pdf", "a.pdf") == ""
+
+
+def test_text_extractor_renderiza_todas_as_paginas_quando_pedido_visual(monkeypatch):
+    class FakeImage:
+        def save(self, destination, format):
+            assert format == "PNG"
+            destination.write(b"pagina-renderizada")
+
+    class FakePage:
+        def get_textpage(self):
+            return self
+
+        def get_text_range(self):
+            return "Texto selecionável suficiente para não acionar o OCR normal." * 2
+
+        def render(self, scale):
+            assert scale == 150 / 72
+            return SimpleNamespace(to_pil=lambda: FakeImage())
+
+    class FakePDF:
+        def __init__(self, data):
+            assert data == b"pdf"
+
+        def __iter__(self):
+            return iter([FakePage()])
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(
+        text_extractor,
+        "pdfium",
+        SimpleNamespace(PdfDocument=FakePDF),
+    )
+
+    pages = text_extractor.extract_pdf_for_ocr(b"pdf", analyze_all_pages=True)
+
+    assert len(pages) == 1
+    assert pages[0][1] == b"pagina-renderizada"
 
 
 def test_text_extractor_extrai_docx(monkeypatch):
