@@ -556,6 +556,11 @@ class NoteService:
         self.repo.add_like(note_id, user_id)
         return {"liked": True, "likes_count": self.repo.count_likes(note_id)}
 
+    def get_liked_note(self, user_id: int) -> list[dict]:
+        """Devolve os apontamentos visíveis de que o utilizador gostou."""
+        return self.repo.get_liked_by_user(user_id)
+
+
     def delete_like(self, note_id: str, user_id: int) -> dict:
         """Remove o gosto do utilizador e devolve a contagem atualizada."""
         note = self.repo.get_by_id(note_id)

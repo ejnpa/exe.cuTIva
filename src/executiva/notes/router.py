@@ -12,7 +12,6 @@ from fastapi import (
     UploadFile,
     status
 )
-
 from executiva.core.dependencies import (
     get_generated_artifact_service,
     get_notes_service,
@@ -25,7 +24,6 @@ from executiva.artifacts.service import GeneratedArtifactService
 from executiva.notes.processors.pdf_generator import create_acessability_pdf
 from executiva.users.models import User
 from executiva.notes.models import Notes
-
 
 router = APIRouter(prefix="/api/notes", tags=['Notes'] )
 
@@ -76,7 +74,13 @@ def list_my_notes(service: NoteService = Depends(get_notes_service),
     """Devolve apenas os apontamentos de quem fez o login"""
     return service.get_my_notes(current_user.email, current_user.id)
 
+@router.get("/liked", response_model=list[NotePublic])
+def list_liked_notes(
+        service: NoteService = Depends(get_notes_service),
+        current_user: User = Depends(get_current_user)
+):
 
+    return service.get_liked_note(current_user.id)
 @router.get("/{note_id}")
 def get_note_details(
         note_id: str, service: NoteService = Depends(get_notes_service)
@@ -375,6 +379,7 @@ def like_note(
     return service.like_note(note_id, current_user.id)
 
 
+
 @router.delete("/{note_id}/like")
 def delete_like(
         note_id: str,
@@ -384,10 +389,5 @@ def delete_like(
     """Remove o gosto do utilizador e devolve a contagem atual."""
     return service.delete_like(note_id, current_user.id)
 
-@router.get("liked")
-def get_liked_notes(
-        db: Session = Depends(get_db),
-        current_user: User = Depends(get_current_user)
-):
-    notes = repository.get_liked_by_user(db, current_user.id)
-    return repository.format_notes(notes, current_user_id=current_user.id)
+
+

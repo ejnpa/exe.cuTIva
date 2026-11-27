@@ -6,7 +6,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/components.css?v=20261125-1">
+  <link rel="stylesheet" href="../css/components.css?v=20261127-1">
   <style>
     :root {
       --primary: #f26e5e;
@@ -170,14 +170,12 @@
       <!-- Header Quick Actions -->
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
         <!-- Font Selection Group -->
-        <div role="group" aria-label="Tipo de letra" class="bg-slate-800 p-0.5 rounded-lg border border-slate-700 flex items-center text-xs">
-          <button type="button" id="btn-font-default" onclick="toggleFont('default')" aria-pressed="true" class="px-2.5 py-1 rounded-md font-medium text-slate-200 bg-slate-700 shadow-sm transition">
-            Padrão
-          </button>
-          <button type="button" id="btn-font-dyslexic" onclick="toggleFont('dyslexic')" aria-pressed="false" class="px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">
-            OpenDyslexic
-          </button>
-        </div>
+        <label class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex items-center text-xs">
+          <span class="sr-only">Fonte de leitura</span>
+          <select data-reading-font-select aria-label="Fonte de leitura" class="px-2 py-1 rounded-md font-medium text-slate-100 bg-slate-700 border-0">
+            <option value="default">Predefinida</option><option value="arial">Arial</option><option value="verdana">Verdana</option><option value="helvetica">Helvetica</option><option value="courier">Courier</option><option value="cmu-serif">Computer Modern Unicode</option><option value="opendyslexic">OpenDyslexic</option>
+          </select>
+        </label>
 
         <!-- Download Original -->
         <a href="#download" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition" title="Descarregar ficheiro original">
@@ -855,26 +853,8 @@
       }
     }
 
-    // Toggle Font for Accessibility
-    function toggleFont(f) {
-      state.font = f;
-      const bDef = document.getElementById('btn-font-default');
-      const bDys = document.getElementById('btn-font-dyslexic');
-      if (f === 'dyslexic') {
-        bDef.setAttribute('aria-pressed', 'false');
-        bDef.className = "px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition";
-        bDys.setAttribute('aria-pressed', 'true');
-        bDys.className = "px-2.5 py-1 rounded-md font-medium text-slate-200 bg-slate-700 shadow-sm transition";
-        document.body.style.fontFamily = 'Comic Sans MS, sans-serif'; // Dyslexia fallback approximation
-      } else {
-        bDys.setAttribute('aria-pressed', 'false');
-        bDys.className = "px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition";
-        bDef.setAttribute('aria-pressed', 'true');
-        bDef.className = "px-2.5 py-1 rounded-md font-medium text-slate-200 bg-slate-700 shadow-sm transition";
-        document.body.style.fontFamily = "'Plus Jakarta Sans', system-ui, sans-serif";
-      }
-    }
   </script>
+  <script src="../js/core/readingOptions.js?v=20261127-1"></script>
 
 
 

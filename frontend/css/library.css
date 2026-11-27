@@ -412,6 +412,7 @@ main > :last-child {
     min-height:0;
     max-height:none;
 }
+#resources-grid.library-list-view .library-resource-card { height:auto; min-height:0; }
 
 .library-item-card[role="button"] {
     cursor:pointer;
@@ -662,6 +663,181 @@ main > :last-child {
 .main-tab { border:0; cursor:pointer; }
 .main-tab:focus-visible { outline:3px solid var(--library-secondary); outline-offset:2px; }
 .btn-fav-toggle { border:0; cursor:pointer; }
+
+/* Cartões de apontamentos: mesmas classes e hierarquia visual usadas em Explorar. */
+#library-main .library-resource-card {
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    height:100%;
+    overflow:hidden;
+    color:var(--library-on-surface);
+    background:var(--library-surface-container-lowest);
+    border:1px solid var(--library-surface-container-highest);
+    border-radius:1rem;
+    box-shadow:0 2px 8px rgb(19 29 28 / 6%);
+}
+
+#library-main .resource-file {
+    display:flex;
+    align-items:center;
+    gap:.65rem;
+    min-height:3.25rem;
+    padding:.75rem 1rem;
+    color:var(--library-on-surface-variant);
+    background:var(--library-surface-container-low);
+    border-bottom:1px solid var(--library-surface-container-highest);
+}
+
+#library-main .resource-file > span {
+    display:inline-flex;
+    align-items:center;
+    padding:.2rem .45rem;
+    color:var(--library-on-primary);
+    background:var(--library-primary-container);
+    border-radius:.35rem;
+    font-size:.68rem;
+    font-weight:700;
+    letter-spacing:.04em;
+}
+
+#library-main .resource-file > b {
+    overflow:hidden;
+    font-size:.82rem;
+    font-weight:600;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+#library-main .resource-info {
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    align-items:flex-start;
+    min-width:0;
+    padding:1rem;
+}
+
+#library-main .resource-info h2 {
+    margin:.3rem 0 .4rem;
+    font-size:1.05rem;
+    line-height:1.4;
+    overflow-wrap:anywhere;
+}
+
+#library-main .resource-info > p:not(.resource-meta) {
+    margin:0;
+    color:var(--library-on-surface-variant);
+    font-size:.84rem;
+    line-height:1.5;
+}
+
+#library-main .resource-meta {
+    margin:0;
+    color:var(--library-secondary);
+    font-size:.75rem;
+    font-weight:600;
+}
+
+#library-main .resource-card__actions {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.65rem;
+    width:100%;
+    margin-top:auto;
+    padding-top:1rem;
+}
+
+#library-main .btn-like {
+    display:inline-flex;
+    flex:0 0 auto;
+    align-items:center;
+    justify-content:center;
+    gap:.4rem;
+    min-width:2.6rem;
+    min-height:2.5rem;
+    padding:.5rem .7rem;
+    color:var(--library-on-surface-variant);
+    background:var(--library-surface-container-lowest);
+    border:1px solid var(--library-surface-container-highest);
+    border-radius:.7rem;
+    cursor:pointer;
+    transition:color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+#library-main .btn-like:hover,
+#library-main .btn-like.is-liked {
+    color:var(--library-primary);
+    border-color:var(--library-primary-container);
+}
+
+#library-main .btn-like.is-liked {
+    background:color-mix(in srgb, var(--library-primary-fixed) 45%, transparent);
+}
+
+#library-main .btn-like.is-liked .like-icon { font-variation-settings:'FILL' 1; }
+#library-main .btn-like:disabled { cursor:wait; opacity:.65; }
+#library-main .btn-like .like-icon { font-size:1.15rem; line-height:1; }
+#library-main .like-count { font-size:.8rem; font-weight:600; }
+
+#library-main .document-modal-trigger {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.45rem;
+    min-height:2.5rem;
+    padding:.6rem .9rem;
+    color:var(--library-on-primary);
+    background:var(--library-primary-container);
+    border:0;
+    border-radius:.7rem;
+    font-size:.82rem;
+    font-weight:600;
+    line-height:1.25;
+    cursor:pointer;
+    transition:background-color 150ms ease, box-shadow 150ms ease;
+}
+
+#library-main .document-modal-trigger:hover { background:var(--library-primary); }
+#library-main .btn-like:focus-visible,
+#library-main .document-modal-trigger:focus-visible { outline:3px solid var(--library-secondary); outline-offset:2px; }
+
+#favorites-retry {
+    min-height:2.5rem;
+    margin-top:1rem;
+    padding:.6rem .9rem;
+    color:var(--library-on-surface);
+    background:var(--library-surface-container-lowest);
+    border:1px solid var(--library-surface-container-highest);
+    border-radius:.7rem;
+    cursor:pointer;
+}
+#favorites-retry:focus-visible { outline:3px solid var(--library-secondary); outline-offset:2px; }
+#favorites-retry[hidden] { display:none; }
+
+.library-favorites-view { width:100%; }
+.library-favorites-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(min(100%, 245px), 1fr));
+    grid-auto-rows:304px;
+    align-items:stretch;
+    gap:1rem;
+}
+.library-favorites-grid.library-list-view { grid-template-columns:minmax(0, 1fr); grid-auto-rows:auto; }
+.library-favorites-grid.library-list-view .library-resource-card { height:auto; min-height:0; }
+.library-favorites-grid[hidden] { display:none; }
+
+@media (max-width:34rem) {
+    #library-main .resource-card__actions { align-items:stretch; flex-wrap:wrap; }
+    #library-main .document-modal-trigger { flex:1 1 auto; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    #library-main .btn-like,
+    #library-main .document-modal-trigger { transition:none; }
+}
+
 @media (min-width:640px) {
   [class~="sm:flex-row"] { flex-direction:row; }
   [class~="sm:items-center"] { align-items:center; }

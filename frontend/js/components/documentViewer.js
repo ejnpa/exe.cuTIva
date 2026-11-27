@@ -19,10 +19,7 @@
               <p id="viewer-metadata" aria-label="Metadados do ficheiro"></p>
             </div>
             <div class="viewer-header-actions">
-              <div class="viewer-font-options" role="group" aria-label="Tipo de letra do visualizador">
-                <button class="viewer-font-toggle is-active" id="viewer-font-standard" type="button" aria-pressed="true" data-i18n="library-viewer-font-standard">Padrão</button>
-                <button class="viewer-font-toggle" id="viewer-font-dyslexic" type="button" aria-pressed="false">OpenDyslexic</button>
-              </div>
+              <label class="viewer-font-options"><span class="viewer-font-label" data-i18n="reading-font">Fonte do texto</span><select id="viewer-reading-font-select" data-reading-font-select><option value="default" data-i18n="reading-font-default">Predefinida</option><option value="arial">Arial</option><option value="verdana">Verdana</option><option value="helvetica">Helvetica</option><option value="courier">Courier</option><option value="cmu-serif" data-i18n="reading-font-cmu">Computer Modern Unicode</option><option value="opendyslexic">OpenDyslexic</option></select></label>
               <a class="viewer-download" id="viewer-download" href="#" download><span aria-hidden="true">download</span><span data-i18n="library-viewer-download">Descarregar original</span></a>
               <button class="viewer-close" id="viewer-close" type="button" aria-label="Fechar visualizador"><span aria-hidden="true">close</span></button>
             </div>
@@ -38,6 +35,7 @@
                 <div class="viewer-toolbar" aria-label="Controlos de leitura"><span data-i18n="library-viewer-controls-unavailable">Controlos do PDF</span><button type="button" disabled aria-label="Página anterior">chevron_left</button><button type="button" disabled aria-label="Página seguinte">chevron_right</button><button type="button" disabled aria-label="Diminuir zoom">remove</button><span>100%</span><button type="button" disabled aria-label="Aumentar zoom">add</button></div>
               </div>
               <p class="viewer-status" id="viewer-status" role="status" aria-live="polite"></p>
+              <p class="viewer-font-limit" data-i18n="viewer-font-pdf-limit">As preferências de leitura aplicam-se aos resumos em texto. Os PDFs mantêm a tipografia do ficheiro.</p>
               <div class="viewer-tab-panel viewer-document-panel" id="viewer-panel-original" role="tabpanel" aria-labelledby="viewer-tab-original" tabindex="0"><iframe class="viewer-document-frame" id="viewer-original-frame" title="Documento original" hidden></iframe></div>
               <div class="viewer-tab-panel viewer-summary-panel" id="viewer-panel-summary" role="tabpanel" aria-labelledby="viewer-tab-summary" tabindex="0" hidden>
                 <div class="viewer-summary-result" id="viewer-summary-result" hidden><span class="viewer-summary-result-icon" aria-hidden="true">check</span><div class="viewer-summary-result-copy"><p data-i18n="library-viewer-summary-generated">Resumo gerado</p><span id="viewer-summary-result-options"></span></div></div>
@@ -110,8 +108,6 @@
     });
     const download = document.getElementById('viewer-download');
     const closeButton = document.getElementById('viewer-close');
-    const standardFontButton = document.getElementById('viewer-font-standard');
-    const dyslexicFontButton = document.getElementById('viewer-font-dyslexic');
     const state = { noteId: null, summary: null, summaryUrl: null, summaryController: null, audioController: null, audioSession: 0, audioUrl: null, authenticated: false, previousFocus: null, inertSiblings: [], activeTab: 'original', sessionId: 0 };
 
     const isAuthenticated = () => {
@@ -390,7 +386,7 @@
       if (savedSummary?.result_text) {
         setSummaryRecord({ noteId: state.noteId, text: savedSummary.result_text, timestamp: Date.now(), saved: true });
       }
-      setDyslexicFont(document.body.dataset.readingFont === 'opendyslexic' || document.body.classList.contains('font-dyslexic'));
+      window.ReadingOptions?.sync();
       state.inertSiblings = [...document.body.children].filter(element => element !== modal).map(element => [element, element.inert]);
       state.inertSiblings.forEach(([element]) => { element.inert = true; });
       modal.hidden = false;
@@ -502,21 +498,6 @@
       }
     }
 
-    function setDyslexicFont(enabled) {
-      const preference = document.getElementById('chk-dyslexic');
-      if (preference) {
-        preference.checked = enabled;
-        preference.dispatchEvent(new Event('change', { bubbles: true }));
-      } else {
-        document.body.dataset.readingFont = enabled ? 'opendyslexic' : 'default';
-        document.body.classList.toggle('font-dyslexic', enabled);
-      }
-      dyslexicFontButton.setAttribute('aria-pressed', String(enabled));
-      standardFontButton.setAttribute('aria-pressed', String(!enabled));
-      dyslexicFontButton.classList.toggle('is-active', enabled);
-      standardFontButton.classList.toggle('is-active', !enabled);
-    }
-
     closeButton.addEventListener('click', close);
     originalTab.addEventListener('click', () => switchTab('original'));
     summaryTab.addEventListener('click', () => switchTab('summary'));
@@ -552,8 +533,6 @@
       setReadButtonState('library-viewer-audio-replay', 'Tentar reproduzir novamente', false);
       readStatus.textContent = viewerText('library-viewer-audio-playback-error', 'Não foi possível reproduzir o áudio.');
     });
-    standardFontButton.addEventListener('click', () => setDyslexicFont(false));
-    dyslexicFontButton.addEventListener('click', () => setDyslexicFont(true));
     document.addEventListener('click', event => {
       const trigger = event.target.closest('[data-document-id]');
       if (!trigger) return;

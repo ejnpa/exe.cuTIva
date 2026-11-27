@@ -1,5 +1,6 @@
+from jinja2.nodes import List
 from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from executiva.notes.models import Notes, NoteLike
 
@@ -130,14 +131,21 @@ class NotesRepository:
         )
         return count if count is not None else 0
 
-    def get_liked_by_user(self, db: Session, user_id: int):
-        return (
-            db.query(Note)
-            .join(NoteLike, NoteLike.note_id == Note.id)
-            .filter(NoteLike.user_id == user_id)
-            .order_by(NoteLike.created_at.desc())
-            .all
+    def get_liked_by_user(self, user_id: int) -> list[dict]:
+        notes = (
+            self.db.query(Notes)
+            .options(selectinload(Notes.like_list))
+            .join(NoteLike, NoteLike.note_id==Notes.id)
+            .filter(
+                NoteLike.user_id == user_id,
+                Notes.visibility_status == "visible",
+            )
+            .order_by(Notes.title.asc())
+            .all()
         )
+        return self._format_notes(notes, current_user_id=user_id)
+
+
 
 
 

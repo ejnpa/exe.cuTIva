@@ -6,6 +6,11 @@ document.addEventListener('DOMContentLoaded', () => {
         notes: [],
         artifacts: [],
         cards: [],
+        favorites: [],
+        favoritesLoaded: false,
+        favoritesLoading: false,
+        favoritesFailed: false,
+        view: 'all',
         filter: 'all',
         course: 'all',
         query: '',
@@ -20,6 +25,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const resultsCount = document.getElementById('results-count');
     const emptyState = document.getElementById('empty-state');
     const resultsMessage = document.getElementById('library-status');
+    const favoritesPanel = document.getElementById('view-favoritos');
+    const favoritesGrid = document.getElementById('favorites-grid');
+    const favoritesStatus = document.getElementById('favorites-status');
+    const favoritesRetry = document.getElementById('favorites-retry');
+    const favoritesCount = document.querySelector('[data-favorites-count]');
+    const formatPillsRow = document.getElementById('format-pills-row');
 
     grid.setAttribute('aria-live', 'polite');
     grid.setAttribute('aria-busy', 'true');
@@ -50,6 +61,31 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!card || !['Enter', ' '].includes(event.key)) return;
         event.preventDefault();
         card.click();
+    });
+
+    const handleFavoriteAction = event => {
+        const button = event.target instanceof Element
+            ? event.target.closest('.btn-like[data-note-id]')
+            : null;
+        if (button) {
+            event.preventDefault();
+            event.stopPropagation();
+            void toggleFavorite(button);
+        }
+    };
+    grid.addEventListener('click', handleFavoriteAction);
+    favoritesGrid?.addEventListener('click', handleFavoriteAction);
+
+    document.querySelectorAll('#main-view-tabs .main-tab[data-view]').forEach(button => {
+        button.addEventListener('click', () => {
+            const requestedView = button.dataset.view;
+            if (!['all', 'favoritos'].includes(requestedView)) return;
+            setMainView(requestedView);
+        });
+    });
+
+    favoritesRetry?.addEventListener('click', () => {
+        void loadFavorites(true);
     });
 
     document.querySelectorAll('.filter-tab').forEach(button => {
@@ -103,10 +139,14 @@ document.addEventListener('DOMContentLoaded', () => {
         search?.focus();
     });
 
-    initializeViewToggle(grid);
+    initializeViewToggle(grid, favoritesGrid);
     initializeReadingShortcut();
     document.addEventListener('library:artifact-saved', () => { void loadLibrary(); });
     document.addEventListener('shared:note-uploaded', () => { void loadLibrary(); });
+    if (favoritesPanel) {
+        favoritesPanel.hidden = true;
+        favoritesPanel.classList.add('hidden');
+    }
     void loadLibrary();
 
     async function loadLibrary() {
@@ -152,7 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function populateCourseFilter() {
         if (!courseSelect) return;
         const selectedValue = page.course;
-        const courses = [...new Set(page.notes.map(note => note.course).filter(value => typeof value === 'string' && value.trim()))]
+        const courses = [...new Set([...page.notes, ...page.favorites].map(note => note.course).filter(value => typeof value === 'string' && value.trim()))]
             .sort((a, b) => a.localeCompare(b, 'pt-PT'));
         courseSelect.replaceChildren(new Option(libraryText('library-all-courses', 'Todas as disciplinas'), 'all'));
         courses.forEach(course => courseSelect.add(new Option(course, course)));
@@ -180,10 +220,22 @@ document.addEventListener('DOMContentLoaded', () => {
         setText('stats-video', counts.video);
         setText('stats-summary', counts.resumo);
         setText('total-resource-count', counts.all);
+        const allCount = document.querySelector('[data-library-count]');
+        if (allCount) allCount.textContent = String(counts.all);
     }
 
     function renderVisibleCards() {
         if (page.loading) return;
+        if (page.view === 'favoritos') {
+            grid.hidden = true;
+            if (emptyState) {
+                emptyState.hidden = true;
+                emptyState.classList.add('hidden');
+            }
+            renderFavoriteCards();
+            return;
+        }
+        grid.hidden = false;
         let cards = page.cards.filter(card => {
             const note = card.note || {};
             const artifact = card.artifact || {};
@@ -218,21 +270,141 @@ document.addEventListener('DOMContentLoaded', () => {
         grid.hidden = cards.length === 0;
     }
 
+    function setMainView(view) {
+        page.view = view;
+        document.querySelectorAll('#main-view-tabs .main-tab[data-view]').forEach(tab => {
+            const active = tab.dataset.view === view;
+            tab.setAttribute('aria-selected', String(active));
+            tab.classList.toggle('bg-primary', active);
+            tab.classList.toggle('text-on-primary', active);
+            tab.classList.toggle('bg-surface-container-lowest', !active);
+            tab.classList.toggle('text-on-surface', !active);
+        });
+
+        const showingFavorites = view === 'favoritos';
+        grid.hidden = showingFavorites;
+        if (emptyState) {
+            emptyState.hidden = showingFavorites;
+            emptyState.classList.toggle('hidden', showingFavorites);
+        }
+        if (favoritesPanel) {
+            favoritesPanel.hidden = !showingFavorites;
+            favoritesPanel.classList.toggle('hidden', !showingFavorites);
+        }
+        if (formatPillsRow) formatPillsRow.hidden = showingFavorites;
+        if (sortSelect) sortSelect.disabled = showingFavorites;
+
+        if (showingFavorites) {
+            if (!page.favoritesLoaded && !page.favoritesLoading) void loadFavorites();
+            else renderFavoriteCards();
+        } else {
+            renderVisibleCards();
+        }
+    }
+
+    async function loadFavorites(force = false) {
+        if (!favoritesGrid || page.favoritesLoading || (page.favoritesLoaded && !force)) return;
+        page.favoritesLoading = true;
+        page.favoritesFailed = false;
+        favoritesGrid.setAttribute('aria-busy', 'true');
+        favoritesGrid.replaceChildren();
+        if (favoritesStatus) {
+            favoritesStatus.hidden = false;
+            favoritesStatus.dataset.state = 'loading';
+            favoritesStatus.setAttribute('role', 'status');
+            favoritesStatus.textContent = libraryText('library-favorites-loading', 'A carregar os favoritos…');
+        }
+        if (favoritesRetry) favoritesRetry.hidden = true;
+
+        try {
+            page.favorites = await notesService.getLiked();
+            page.favoritesLoaded = true;
+            page.favoritesFailed = false;
+            page.favorites.forEach(note => { note.liked_by_user = true; });
+            if (favoritesCount) favoritesCount.textContent = String(page.favorites.length);
+            populateCourseFilter();
+            page.favoritesLoading = false;
+            renderFavoriteCards();
+        } catch (error) {
+            console.error('Erro ao carregar favoritos:', error);
+            page.favoritesFailed = true;
+            if (favoritesStatus) {
+                favoritesStatus.hidden = false;
+                favoritesStatus.dataset.state = 'error';
+                favoritesStatus.setAttribute('role', 'alert');
+                favoritesStatus.textContent = libraryText('library-favorites-error', 'Não foi possível carregar os favoritos. Inicia sessão novamente ou tenta mais tarde.');
+            }
+            if (favoritesRetry) favoritesRetry.hidden = false;
+            favoritesGrid.replaceChildren();
+        } finally {
+            page.favoritesLoading = false;
+            favoritesGrid.setAttribute('aria-busy', 'false');
+        }
+    }
+
+    function renderFavoriteCards() {
+        if (!favoritesGrid || page.favoritesLoading) return;
+        if (page.favoritesFailed) return;
+
+        const filtered = page.favorites.filter(note => {
+            const searchable = [note.title, note.subject, note.course, note.school, note.year]
+                .filter(Boolean).join(' ').toLocaleLowerCase('pt-PT');
+            return (!page.query || searchable.includes(page.query))
+                && (page.course === 'all' || note.course === page.course);
+        }).sort((a, b) => (a.title || '').localeCompare(b.title || '', 'pt-PT'));
+
+        favoritesGrid.replaceChildren(...filtered.map(note => renderNoteCard(note)));
+        if (resultsCount) resultsCount.textContent = String(filtered.length);
+        if (favoritesStatus) {
+            favoritesStatus.hidden = filtered.length > 0;
+            favoritesStatus.dataset.state = filtered.length ? 'ready' : 'empty';
+            favoritesStatus.setAttribute('role', 'status');
+            favoritesStatus.textContent = filtered.length
+                ? ''
+                : page.favorites.length
+                    ? libraryText('library-favorites-no-match', 'Nenhum favorito corresponde à pesquisa ou disciplina selecionada.')
+                    : libraryText('library-favorites-empty', 'Ainda não tens apontamentos favoritos. Usa o coração num apontamento para o adicionar aqui.');
+        }
+        favoritesGrid.hidden = filtered.length === 0;
+    }
+
+    async function toggleFavorite(button) {
+        const noteId = button.dataset.noteId;
+        const note = [...page.notes, ...page.favorites].find(item => String(item.id) === String(noteId));
+        if (!note || button.disabled) return;
+
+        const nextLiked = button.getAttribute('aria-pressed') !== 'true';
+        button.disabled = true;
+        try {
+            const result = await notesService.setLike(noteId, nextLiked);
+            note.liked_by_user = Boolean(result.liked);
+            note.likes = Number(result.likes_count) || 0;
+
+            const favoriteIndex = page.favorites.findIndex(item => String(item.id) === String(noteId));
+            if (note.liked_by_user && favoriteIndex < 0) page.favorites.push(note);
+            if (!note.liked_by_user && favoriteIndex >= 0) page.favorites.splice(favoriteIndex, 1);
+            if (page.favoritesLoaded) {
+                if (favoritesCount) favoritesCount.textContent = String(page.favorites.length);
+            }
+
+            if (page.view === 'favoritos') renderFavoriteCards();
+            else renderVisibleCards();
+        } catch (error) {
+            console.error('Erro ao atualizar favorito:', error);
+            window.showAlerts?.(libraryText('library-favorite-error', 'Não foi possível atualizar o favorito.'), 'erro');
+            button.disabled = false;
+        }
+    }
+
     function renderCard(card) {
+        if (card.type === 'pdf') return renderNoteCard(card.note);
+
         const article = document.createElement('article');
         article.className = 'resource-card library-item-card';
         article.dataset.type = card.type;
         article.dataset.course = card.note?.course || '';
         article.dataset.title = card.title;
-        if (card.type === 'pdf') {
-            article.dataset.documentId = card.note.id;
-            article.dataset.documentTitle = card.title;
-            article.dataset.documentSubject = card.note.subject || '';
-            article.dataset.documentCourse = card.note.course || '';
-            article.dataset.documentYear = card.note.year || '';
-            article.dataset.documentSchool = card.note.school || '';
-            makeCardKeyboardOpenable(article, libraryText('library-open-pdf', 'Abrir apontamento'));
-        } else if (card.type === 'resumo') {
+        if (card.type === 'resumo') {
             article.dataset.summaryPreview = 'true';
             article.dataset.artifactId = String(card.artifact.id);
             makeCardKeyboardOpenable(article, libraryText('library-open-summary', 'Abrir resumo'));
@@ -259,9 +431,7 @@ document.addEventListener('DOMContentLoaded', () => {
         article.append(type, title);
         if (metadata.textContent) article.append(metadata);
 
-        if (card.type === 'pdf') {
-            article.append(createOpenHint());
-        } else if (card.type === 'audio') {
+        if (card.type === 'audio') {
             const audio = document.createElement('audio');
             audio.className = 'library-item-audio';
             audio.controls = true;
@@ -294,6 +464,73 @@ document.addEventListener('DOMContentLoaded', () => {
         return article;
     }
 
+    function renderNoteCard(note) {
+        const article = document.createElement('article');
+        article.className = 'resource-card library-resource-card';
+
+        const file = document.createElement('div');
+        file.className = 'resource-file';
+        const fileType = document.createElement('span');
+        fileType.textContent = 'PDF';
+        const subject = document.createElement('b');
+        subject.textContent = note.subject || libraryText('library-type-pdf', 'Apontamento PDF');
+        file.append(fileType, subject);
+
+        const info = document.createElement('div');
+        info.className = 'resource-info';
+        const course = document.createElement('p');
+        course.className = 'resource-meta';
+        course.textContent = note.course || libraryText('library-course-unknown', 'Curso não indicado');
+        const title = document.createElement('h2');
+        title.textContent = note.title || libraryText('library-untitled', 'Material sem título');
+        const metadata = document.createElement('p');
+        metadata.textContent = [note.school, note.year ? `${note.year}º ano` : ''].filter(Boolean).join(' · ');
+
+        const actions = document.createElement('div');
+        actions.className = 'resource-card__actions';
+
+        const liked = Boolean(note.liked_by_user);
+        const favorite = document.createElement('button');
+        favorite.type = 'button';
+        favorite.className = `btn-like${liked ? ' is-liked' : ''}`;
+        favorite.dataset.noteId = String(note.id);
+        favorite.setAttribute('aria-pressed', String(liked));
+        favorite.setAttribute('aria-label', libraryText(
+            liked ? 'library-favorite-remove' : 'library-favorite-add',
+            liked ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
+        ));
+        const heart = document.createElement('span');
+        heart.className = 'material-symbols-outlined like-icon';
+        heart.setAttribute('aria-hidden', 'true');
+        heart.textContent = liked ? 'favorite' : 'favorite_border';
+        const likeCount = document.createElement('span');
+        likeCount.className = 'like-count';
+        likeCount.textContent = String(Number(note.likes) || 0);
+        favorite.append(heart, likeCount);
+
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'document-modal-trigger';
+        open.dataset.documentId = String(note.id);
+        open.dataset.documentTitle = note.title || '';
+        open.dataset.documentSubject = note.subject || '';
+        open.dataset.documentCourse = note.course || '';
+        open.dataset.documentYear = note.year || '';
+        open.dataset.documentSchool = note.school || '';
+        open.textContent = libraryText('library-open-pdf', 'Abrir apontamento');
+        const arrow = document.createElement('span');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = ' →';
+        open.append(arrow);
+
+        actions.append(favorite, open);
+        info.append(course, title);
+        if (metadata.textContent) info.append(metadata);
+        info.append(actions);
+        article.append(file, info);
+        return article;
+    }
+
     function makeCardKeyboardOpenable(article, actionLabel) {
         article.setAttribute('role', 'button');
         article.setAttribute('tabindex', '0');
@@ -319,13 +556,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-function initializeViewToggle(grid) {
+function initializeViewToggle(grid, favoritesGrid) {
     const gridButton = document.getElementById('view-grid-btn');
     const listButton = document.getElementById('view-list-btn');
     if (!gridButton || !listButton) return;
 
     function setView(list) {
         grid.classList.toggle('library-list-view', list);
+        favoritesGrid?.classList.toggle('library-list-view', list);
         gridButton.setAttribute('aria-pressed', String(!list));
         listButton.setAttribute('aria-pressed', String(list));
         gridButton.classList.toggle('is-active', !list);
@@ -345,21 +583,15 @@ function initializeViewToggle(grid) {
 }
 
 function initializeReadingShortcut() {
-    const button = document.getElementById('btn-toggle-dyslexic');
+    const button = document.getElementById('btn-reading-options');
     if (!button) return;
     button.addEventListener('click', () => {
-        const toggle = document.getElementById('chk-dyslexic');
-        if (!toggle) return;
-        toggle.click();
-        button.setAttribute('aria-pressed', String(toggle.checked));
+        const avatarToggle = document.getElementById('header-avatar-toggle');
+        const fontSelect = document.getElementById('reading-font-select');
+        if (!avatarToggle || !fontSelect) return;
+        if (avatarToggle.getAttribute('aria-expanded') !== 'true') avatarToggle.click();
+        requestAnimationFrame(() => fontSelect.focus());
     });
-    document.addEventListener('change', event => {
-        if (event.target?.id === 'chk-dyslexic') {
-            button.setAttribute('aria-pressed', String(event.target.checked));
-        }
-    });
-    const existingToggle = document.getElementById('chk-dyslexic');
-    if (existingToggle) button.setAttribute('aria-pressed', String(existingToggle.checked));
 }
 
 function libraryText(key, fallback) {

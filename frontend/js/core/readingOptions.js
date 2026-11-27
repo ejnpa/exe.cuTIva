@@ -8,7 +8,7 @@
 
     const storageKey = `exe-them:${encodeURIComponent(preferences)}` ;
 
-    // TODO: Rever OpenDyslexic e identificar três fontes de leitura amplamente usadas com evidência de legibilidade antes de propor alternativas.
+    const supportedFonts = ['default', 'arial', 'verdana', 'helvetica', 'courier', 'cmu-serif', 'opendyslexic'];
     const defaults = {
         size: 'normal',
         spacing: 'normal',
@@ -26,7 +26,7 @@
                     ?saved.spacing : defaults.spacing,
                 alignLeft: saved.alignLeft === true,
 
-                font: ['default', 'opendyslexic'].includes(saved.font)
+                font: supportedFonts.includes(saved.font)
                     ? saved.font : defaults.font,
             };
         }catch {
@@ -84,6 +84,10 @@
             );
         });
 
+        document.querySelectorAll('[data-reading-font-select]').forEach(select => {
+            select.value = options.font;
+        });
+
         const alignCheckBox = document.getElementById('reading-align-left');
         if (alignCheckBox){
             alignCheckBox.checked = options.alignLeft;
@@ -109,20 +113,18 @@
 
         if (sizeButton) options.size = sizeButton.dataset.readingSize;
         if (spacingButton) options.spacing = spacingButton.dataset.readingSpacing;
-        if (fontButton) options.font = fontButton.dataset.readingFont;
+        if (fontButton && supportedFonts.includes(fontButton.dataset.readingFont)) options.font = fontButton.dataset.readingFont;
 
         saveOptions(options);
         applyOptions(options);
     });
 
-    // A checkbox nativa continua responsável pelo estado e pela acessibilidade.
+    // Mantém os controlos booleanos existentes para tamanho, espaçamento e alinhamento.
     document.addEventListener('change', event => {
         const checkbox = event.target;
         if (!(checkbox instanceof HTMLInputElement)) return;
         if (checkbox.id === 'reading-align-left') {
             options.alignLeft = checkbox.checked;
-        } else if (checkbox.id === 'chk-dyslexic') {
-            options.font = checkbox.checked ? 'opendyslexic' : 'default';
         } else if (checkbox.id === 'chk-large-text') {
             options.size = checkbox.checked ? 'large' : 'normal';
         } else if (checkbox.id === 'chk-line-spacing') {
@@ -133,6 +135,26 @@
         saveOptions(options);
         applyOptions(options);
     });
+
+    document.addEventListener('change', event => {
+        const select = event.target;
+        if (!(select instanceof HTMLSelectElement) || !select.matches('[data-reading-font-select]')) return;
+        if (!supportedFonts.includes(select.value)) return;
+        options.font = select.value;
+        saveOptions(options);
+        applyOptions(options);
+    });
+
+    window.ReadingOptions = {
+        get: () => ({ ...options }),
+        setFont(font) {
+            if (!supportedFonts.includes(font)) return;
+            options.font = font;
+            saveOptions(options);
+            applyOptions(options);
+        },
+        sync: () => applyOptions(options),
+    };
 
     document.addEventListener('shared:components-ready', initReadingOptions);
 

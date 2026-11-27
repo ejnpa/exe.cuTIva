@@ -34,10 +34,18 @@
     font-display: swap;
 }
 
-body.font-dyslexic,
-body.font-dyslexic * {
-    font-family: "OpenDyslexic", sans-serif !important;
+body[data-reading-font="default"] { --reading-font-family: "Plus Jakarta Sans", Arial, sans-serif; }
+body[data-reading-font="arial"] { --reading-font-family: Arial, sans-serif; }
+body[data-reading-font="verdana"] { --reading-font-family: Verdana, sans-serif; }
+body[data-reading-font="helvetica"] { --reading-font-family: Helvetica, Arial, sans-serif; }
+body[data-reading-font="courier"] { --reading-font-family: "Courier New", Courier, monospace; }
+body[data-reading-font="cmu-serif"] { --reading-font-family: "CMU Serif", "Computer Modern Unicode", "CMU Serif Roman", Georgia, serif; }
+body[data-reading-font="opendyslexic"] { --reading-font-family: "OpenDyslexic", sans-serif; }
+body[data-reading-font]:not([data-reading-font="default"]) :not(.material-symbols-outlined):not(.material-icons):not(svg):not(path) {
+    font-family: var(--reading-font-family);
 }
+body.font-dyslexic { --reading-font-family: "OpenDyslexic", sans-serif; }
+body.font-dyslexic :not(.material-symbols-outlined):not(.material-icons):not(svg):not(path) { font-family: var(--reading-font-family); }
 
 body.text-large { font-size: 112.5%; }
 body.spacing-wide { line-height: 1.8; letter-spacing: 0.02em; }
@@ -427,6 +435,10 @@ body.share-note-open { overflow:hidden; }
         .control-pill:hover {
             border-color: var(--chrome-app-muted);
         }
+        .reading-font-control { margin-bottom: 8px; }
+        .reading-font-control .control-pill { align-items: flex-start; flex-direction: column; gap: 8px; cursor: default; }
+        .reading-font-control select { width: 100%; min-height: 2.5rem; padding: 0.45rem 0.65rem; color: var(--chrome-app-ink); background: var(--chrome-app-surface); border: 1px solid var(--chrome-app-line); border-radius: var(--chrome-radius-sm); }
+        .reading-font-help { margin: 0 2px; color: var(--chrome-app-muted); font-size: 0.76rem; line-height: 1.45; }
 
         /* 3-State Segmented Control (Claro / Escuro / Daltónico) */
         .segmented-control-three {

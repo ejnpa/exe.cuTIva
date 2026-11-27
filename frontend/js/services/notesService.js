@@ -46,6 +46,29 @@ const notesService = {
         return response.json();
     },
 
+    /** Devolve os apontamentos de que gostou o utilizador autenticado. */
+    async getLiked(signal){
+        const response = await fetch(`${API_BASE_URL}/notes/liked`, {
+            credentials: 'include',
+            signal,
+        });
+
+        if (!response.ok) {
+            let detail = 'Não foi possível carregar os favoritos.';
+            try {
+                const payload = await response.json();
+                if (typeof payload.detail === 'string') detail = payload.detail;
+            } catch {
+                // Mantém a mensagem de reserva quando a resposta não contém JSON.
+            }
+            throw new Error(detail);
+        }
+
+        const notes = await response.json();
+        if (!Array.isArray(notes)) throw new Error('A API devolveu uma lista de favoritos inválida.');
+        return notes;
+    },
+
      /**
      * Devolve um apontamento pelo seu identificador.
      */
