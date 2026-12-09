@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820"><title>Diagrama de relacoes entre entidades da plataforma exe.cuTIva</title><defs><linearGradient id="entity" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#F3F4F6"/><stop offset="1" stop-color="#D3D8DF"/></linearGradient><linearGradient id="relation" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#E4F5FC"/><stop offset="1" stop-color="#80C4E7"/></linearGradient></defs><rect width="1440" height="820" fill="white"/><g stroke="#59636D" stroke-width="1.8" fill="none">
+<polyline points="180,319 180,100 370,100"/>
+<polyline points="530,100 605,100"/>
+<polyline points="1260,319 1260,100 1070,100"/>
+<polyline points="910,100 835,100"/>
+<polyline points="285,333 310,333 310,270 360,270"/>
+<polyline points="520,270 555,270 555,333 590,333"/>
+<polyline points="285,367 310,367 310,430 360,430"/>
+<polyline points="520,430 555,430 555,367 590,367"/>
+<polyline points="1155,350 1075,350"/>
+<polyline points="915,350 850,350"/>
+<polyline points="180,381 180,490"/>
+<polyline points="180,580 180,689"/>
+<polyline points="1260,381 1260,490"/>
+<polyline points="1260,580 1260,689"/>
+<polyline points="320,720 640,720"/>
+<polyline points="800,720 1110,720"/>
+</g>
+<rect x="75.0" y="319" width="210" height="62" fill="url(#entity)" stroke="#65717F" stroke-width="1.6"/>
+<text x="180" y="350" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="700" fill="#202D3A">USERS</text>
+<rect x="1155.0" y="319" width="210" height="62" fill="url(#entity)" stroke="#65717F" stroke-width="1.6"/>
+<text x="1260" y="350" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="700" fill="#202D3A">NOTES</text>
+<rect x="605.0" y="69" width="230" height="62" fill="url(#entity)" stroke="#65717F" stroke-width="1.6"/>
+<text x="720" y="100" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="700" fill="#202D3A">NOTE_LIKE</text>
+<rect x="590.0" y="319" width="260" height="62" fill="url(#entity)" stroke="#65717F" stroke-width="1.6"/>
+<text x="720" y="350" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="700" fill="#202D3A">NOTE_REPORTS</text>
+<rect x="40.0" y="689" width="280" height="62" fill="url(#entity)" stroke="#65717F" stroke-width="1.6"/>
+<text x="180" y="720" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="700" fill="#202D3A">SAVED_ATIFACTS</text>
+<rect x="1110.0" y="689" width="300" height="62" fill="url(#entity)" stroke="#65717F" stroke-width="1.6"/>
+<text x="1260" y="720" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="700" fill="#202D3A">GENERATED_CACHE</text>
+<polygon points="450,55 530,100 450,145 370,100" fill="url(#relation)" stroke="#3486A9" stroke-width="1.6"/>
+<text x="450" y="100" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="600" fill="#15445A">Atribui</text>
+<polygon points="990,55 1070,100 990,145 910,100" fill="url(#relation)" stroke="#3486A9" stroke-width="1.6"/>
+<text x="990" y="100" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="600" fill="#15445A">Recebe</text>
+<polygon points="440,225 520,270 440,315 360,270" fill="url(#relation)" stroke="#3486A9" stroke-width="1.6"/>
+<text x="440" y="270" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="600" fill="#15445A">Denuncia</text>
+<polygon points="440,385 520,430 440,475 360,430" fill="url(#relation)" stroke="#3486A9" stroke-width="1.6"/>
+<text x="440" y="430" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="600" fill="#15445A">Modera</text>
+<polygon points="995,305 1075,350 995,395 915,350" fill="url(#relation)" stroke="#3486A9" stroke-width="1.6"/>
+<text x="995" y="350" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="600" fill="#15445A">Recebe</text>
+<polygon points="180,490 260,535 180,580 100,535" fill="url(#relation)" stroke="#3486A9" stroke-width="1.6"/>
+<text x="180" y="535" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="600" fill="#15445A">Guarda</text>
+<polygon points="1260,490 1340,535 1260,580 1180,535" fill="url(#relation)" stroke="#3486A9" stroke-width="1.6"/>
+<text x="1260" y="535" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="600" fill="#15445A">Origina</text>
+<polygon points="720,675 800,720 720,765 640,720" fill="url(#relation)" stroke="#3486A9" stroke-width="1.6"/>
+<text x="720" y="720" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="600" fill="#15445A">Referencia</text>
+</svg>
