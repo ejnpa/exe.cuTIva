@@ -1,3 +1,4 @@
+import uuid
 from datetime import timezone, timedelta, datetime
 
 from sqlalchemy.orm import Session
@@ -25,15 +26,8 @@ class GeneratedCacheRepository:
         if item is None:
             return None
 
-        is_saved = (
-                self.db.query(SavedArtifact.id)
-                .filter_by(cache_key=cache_key)
-                .first()
-                is not None
-        )
-
         now = datetime.now(timezone.utc)
-        if item.expires_at and _as_utc(item.expires_at) <= now and not is_saved:
+        if item.expires_at and _as_utc(item.expires_at) <= now:
             return None
 
         item.last_used_at = now
@@ -58,28 +52,34 @@ class GeneratedCacheRepository:
         self.db.refresh(item)
         return item
 
-    def pin(self, user_id: int, cache_key: str) -> None:
-        """Guarda uma referência ao artefacto na biblioteca do utilizador.
-        Copia para o registo guardado os metadados disponíveis na cache,
-        para a rotina de limpeza não o eliminar.
-        """
-
-        item = self.db.query(GeneratedCache).filter_by(cache_key=cache_key).first()
-
+    def pin(self, user_id: int, cache_key: str, storage) -> SavedArtifact:
+        item = self.get(cache_key)
         if item is None:
-            raise ValueError("O artefacto não existe na cache.")
+            raise ValueError("O artefacto expirou ou não existe na cache.")
 
         existing = (
             self.db.query(SavedArtifact)
-            .filter_by(
-                user_id=user_id,
-                cache_key=cache_key)
+            .filter_by(user_id=user_id, cache_key=cache_key)
             .first()
         )
-        if existing is None:
-            return
+        if existing is not None:
+            return existing
 
         note = self.db.query(Notes).filter_by(id=item.note_id).first()
+        if note is None:
+            raise ValueError("O apontamento original já não existe.")
+
+        permanent_blob_name =None
+        if item.kind == "audio":
+            if not item.blob_name:
+                raise ValueError("O áudio não está disponível.")
+
+            audio = storage.get_cached_audio(item.blob_name)
+            if audio is None:
+                raise ValueError("O áudio expirou. Gera-o novamente.")
+
+            permanent_blob_name = f"{uuid.uuid4().hex}.mp3"
+            storage.save_library_audio(permanent_blob_name, audio)
 
         saved_item = SavedArtifact(
             user_id=user_id,
@@ -90,45 +90,36 @@ class GeneratedCacheRepository:
             variant=item.variant,
             source_hash=item.source_hash,
             result_text=item.result_text,
-            blob_name=item.blob_name
+            blob_name=permanent_blob_name,
         )
-        self.db.add(saved_item)
-        self.db.commit()
 
-    def unpin(self, user_id: int, cache_key: str):
-        """Retira o artefacto da biblioteca e volta a aplicar o prazo de validade."""
+        try:
+            self.db.add(saved_item)
+            self.db.commit()
+            self.db.refresh(saved_item)
+            return saved_item
+        except Exception:
+            self.db.rollback()
+            if permanent_blob_name:
+                storage.delete_library_audio(permanent_blob_name)
+            raise
+
+
+
+    def unpin(self, user_id: int, cache_key: str, storage) -> None:
+        """Retira o item guardado e elimina a sua cópia permanente de áudio."""
         saved_item = (
             self.db.query(SavedArtifact)
-            .filter_by(
-                user_id=user_id,
-                cache_key=cache_key)
+            .filter_by(user_id=user_id, cache_key=cache_key)
             .first()
         )
-
-        if saved_item is not None:
-            self.db.delete(saved_item)
-        self.db.flush()
-
-        still_saved = (
-            self.db.query(SavedArtifact.id)
-            .filter_by(
-                cache_key=cache_key)
-            .first()
-        )
-
-        cache_item = (
-            self.db.query(GeneratedCache)
-            .filter_by(
-                cache_key=cache_key)
-            .first()
-        )
-
-        if cache_item is not None and not still_saved:
-            cache_item.expires_at = (
-                    datetime.now(timezone.utc)
-                    + timedelta(days=self.ttl_days)
-            )
+        if saved_item is None:
+            return
+        permanent_blob_name = saved_item.blob_name if saved_item.kind == "audio" else None
+        self.db.delete(saved_item)
         self.db.commit()
+        if permanent_blob_name:
+            storage.delete_library_audio(permanent_blob_name)
 
     def delete_expired(self, storage) -> int:
         """Apaga da base de dados e do storage os itens expirados não guardados."""
@@ -146,15 +137,6 @@ class GeneratedCacheRepository:
             if _as_utc(item.expires_at) > now:
                 continue
 
-            is_saved = (
-                    self.db.query(SavedArtifact.id)
-                    .filter_by(cache_key=item.cache_key)
-                    .first()
-                    is not None
-            )
-            if is_saved:
-                continue
-
             if item.kind == "audio" and item.blob_name:
                 storage.delete_cached_audio(item.blob_name)
             self.db.delete(item)
@@ -162,3 +144,22 @@ class GeneratedCacheRepository:
 
         self.db.commit()
         return deleted_count
+
+    def list_for_user(self,user_id: int) -> list[SavedArtifact]:
+        return (
+            self.db.query(SavedArtifact)
+            .filter(SavedArtifact.user_id == user_id)
+            .order_by(SavedArtifact.saved_at.desc())
+            .all()
+        )
+
+    def get_saved_for_user(
+            self, user_id: int, artifact_id: int
+    ) -> SavedArtifact | None:
+        return(
+            self.db.query(SavedArtifact)
+            .filter(SavedArtifact.id == artifact_id,
+                    SavedArtifact.user_id == user_id
+            )
+            .first()
+        )

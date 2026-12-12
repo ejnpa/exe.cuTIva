@@ -13,5 +13,6 @@ class UserPublic(BaseModel):
     id: int
     username: str
     email: EmailStr
+    avatar_data: str | None=None
 
     model_config = ConfigDict(from_attributes=True)

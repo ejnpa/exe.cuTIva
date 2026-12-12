@@ -1,4 +1,5 @@
 from pydantic import BaseModel, ConfigDict
+from typing import Literal
 
 
 class NotePublic(BaseModel):
@@ -21,3 +22,6 @@ class NotePublic(BaseModel):
 class NoteContent(NotePublic):
     content: str
 
+class NotesReportCreate(BaseModel):
+    reason: Literal["inappropriate", "copyright", "incorrect", "other"]
+    details: str | None= None

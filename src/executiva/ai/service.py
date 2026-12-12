@@ -1,72 +1,79 @@
 import requests
 
+from litellm import completion
+from executiva.artifacts.schemas import SummaryOptions
 from executiva.core.config import settings
 from executiva.ai.messages import AImessages
 
 """Comunica com o Ollama para adaptar texto inclusivo."""
-class AIAccessibilityService:
-    def __init__(self):
-        """Prepara o endereço da API e escolhe o modelo de linguagem."""
-        base_url = settings.ollama_url.rstrip("/")
+class AIService:
+    def __init__(self) -> None:
+        self.model = settings.summary_model.strip()
+        if "/" not in self.model:
+               raise ValueError(
+                   "SUMMARY_MODEL deve ter o formato fornecedor/modelo."
+               )
 
-        # Aceita tanto o endereço base como um endereço terminado em /api/generate.
-        if base_url.endswith("/api/generate"):
-            base_url = base_url.removesuffix("/api/generate")
+        self.provider_id = self.model.split("/", 1)[0]
 
-        self.ollama_url = f"{base_url}/api/chat"
-        self.model = "llama3"  # modelo a usar
+    def summarize(self, text: str, options: SummaryOptions) -> str:
+        if not text or not text.strip():
+            raise ValueError("O apontamento não contém texto para resumir.")
 
-    def adapt_text(self, text: str) -> str:
-
-        """Limita o texto enviado, constrói as instruções de adaptação acessível
-         e chama o Ollama. Devolve o texto gerado ou uma mensagem de erro controlada
-          quando a ligação ou resposta falham.
-        """
-        if not text or len(text.strip()) < 10:
-            return AImessages.ERROR_EXTRACTION
-
-        # Limita o texto a 4000 caracteres para evitar sobrecarga
-        short_text = text[:4000] if len(
-            text) > 4000 else text
-
-        messages = [
-            {
-                "role": "system",
-                "content": AImessages.SYSTEM_PROMPT
-            },
-            {
-                "role": "user",
-                "content": f"Texto original para resumires e adaptares:\n\"\"\"\n{short_text}\n\"\"\"\n\nProduz apenas o resumo adaptado, sem preâmbulos."
-            }
-        ]
-
-        payload = {
-            "model": self.model,
-            "messages": messages,
-            "stream": False,
-            "options": {"temperature": 0.3}
+        profiles = {
+            "standard": "Resumo claro e organizado.",
+            "adhd": "Usa secções curtas e pontos objetivos.",
+            "dyslexia": "Usa frases simples e parágrafos curtos.",
+            "adhd_dyslexia": (
+                "Usa secções curtas, pontos objetivos, frases simples "
+                "e parágrafos curtos."
+            ),
+        }
+        lengths = {
+            "short": "curto",
+            "medium": "médio",
+            "detailed": "detalhado",
+        }
+        languages = {
+            "pt-PT": "português de Portugal",
+            "en": "inglês",
         }
 
+        instructions = ("Resume exclusivamente o conteúdo fornecido. "
+            "Não reproduzas estas instruções nem o pedido. "
+            "Não inventes informação. "
+            f"Escreve em {languages[options.output_language]}. "
+            f"Extensão: {lengths[options.length]}. "
+            f"{profiles[options.profile]} "
+            + (
+                "Inclui um pequeno glossário de termos importantes."
+                if options.include_glossary
+                else "Não incluas glossário."
+            )
+        )
+
         try:
+            response = completion(
+                model = self.model,
+                messages = [
+                    {"role": "system", "content": instructions},
+                    {
+                        "role": "user",
+                        "content": (
+                            "Texto do apontamento:\n\n"
+                            f"{text[:4000]}"
+                        ),
+                    },
+                ],
+                timeout=90,
+            )
+            result = response.choices[0].message.content
+        except Exception as exc:
+            raise RuntimeError("Não foi possivel gerar resumo.") from exc
 
-            response = requests.post(self.ollama_url, json=payload, timeout=60)
-            response.raise_for_status()
-            data = response.json()
-
-
-        except requests.exceptions.RequestException:
-            return AImessages.ERROR_OLLAMA_DOWN
-        except ValueError:
-            # A resposta não era JSON válido.
-            return AImessages.ERROR_BAD_FORMAT
-
-        message =  data.get("message")
-        content = message.get("content") if isinstance(message, dict) else None
-
-        if not isinstance(content, str):
-            return AImessages.ERROR_BAD_FORMAT
-
-        return content.strip()
+        if not isinstance(result, str) or not result.strip():
+            raise RuntimeError( "O serviço de resumos devolveu uma resposta vazia.")
+        return result.strip()
 
 
 

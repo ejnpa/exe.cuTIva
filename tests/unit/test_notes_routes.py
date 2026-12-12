@@ -14,6 +14,7 @@ class FakeNotesService:
         self.note = note
         self.like_call = None
         self.delete_like_call = None
+        self.download_call = None
 
     def like_note(self, note_id: str, user_id: int):
         self.like_call = (note_id, user_id)
@@ -21,6 +22,10 @@ class FakeNotesService:
 
     def get_note_by_id(self, note_id: str):
         return self.note
+
+    def prepare_download(self, note_id: str):
+        self.download_call = note_id
+        return {"filename": "apontamento.pdf", "bytes": b"%PDF-1.4 test"}
 
     def delete_like(self, note_id: str, user_id: int):
         self.delete_like_call = (note_id, user_id)
@@ -58,7 +63,7 @@ def test_like_route_passes_user_id(test_context):
     assert notes_service.like_call == ("nota-123", current_user.id)
 
 
-def test_view_route_denies_another_users_note(test_context):
+def test_view_route_allows_reading_shared_note(test_context):
     client, current_user, notes_service = test_context
     notes_service.note = SimpleNamespace(
         id="nota-456",
@@ -67,7 +72,10 @@ def test_view_route_denies_another_users_note(test_context):
 
     response = client.get("/api/notes/nota-456/view")
 
-    assert response.status_code == 403
+    assert response.status_code == 200
+    assert response.content == b"%PDF-1.4 test"
+    assert response.headers["content-type"] == "application/pdf"
+    assert notes_service.download_call == "nota-456"
 
 def test_delete_like_route_passes_user_id(test_context):
     client, current_user, notes_service = test_context

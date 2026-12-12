@@ -1,6 +1,6 @@
 
 import markdown
-import re 
+import re
 import html
 import bleach
 
@@ -15,7 +15,7 @@ def create_acessability_pdf(title:str, ai_text:str) -> bytes:
         attributes={},
         strip=True,
     )
-    
+
     ll_html = f"""
     <html>
     <head>
@@ -31,14 +31,14 @@ def create_acessability_pdf(title:str, ai_text:str) -> bytes:
                     color: #888;
                 }}
             }}
-            
+
             body {{
                 font-family: 'Lexend', sans-serif; /* Fonte desenhada para melhorar a leitura (PHDA/Dislexia) */
                 font-size: 14pt;
                 line-height: 1.8;
                 color: #2c3e50;
             }}
-            
+
             /* GRADIENTES E BORDAS ARREDONDADAS */
             .header-inclusivo {{
                 background: linear-gradient(135deg, #FCC067, #f6f490);
@@ -47,19 +47,19 @@ def create_acessability_pdf(title:str, ai_text:str) -> bytes:
                 margin-bottom: 40px;
                 box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             }}
-            
+
             h1 {{
                 color: #ffffff;
                 margin: 0;
                 font-size: 26pt;
                 text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
             }}
-            
+
             h2, h3 {{
                 color: #e5a84b;
                 margin-top: 30px;
             }}
-            
+
             /* ÂNCORAS / HIGHLIGHTS */
             a.ancora-topo {{
                 display: block;
@@ -78,11 +78,11 @@ def create_acessability_pdf(title:str, ai_text:str) -> bytes:
             <h1>Resumo Inclusivo</h1>
             <p style="color: #555; font-size: 12pt; margin-top: 10px;"><b>Tópico:</b> {html.escape(title or "")}</p>
         </div>
-        
+
         <div class="conteudo">
             {html_content}
         </div>
-        
+
         <!-- LINK QUE VAI PARA A ÂNCORA -->
         <a href="#inicio" class="ancora-topo">↑ Voltar ao Início</a>
     </body>
@@ -90,11 +90,11 @@ def create_acessability_pdf(title:str, ai_text:str) -> bytes:
     """
     return HTML(string=ll_html).write_pdf()
 
-    
-    
-    
+
+
+
 def _bionic_reader(text:str) -> str:
-    
+
     """Aplica leitura biónica ao texto, colocando a primeira parte de cada palavra a negrito para facilitar a orientação visual durante a leitura.
     """
     def bionic_wording(match):
@@ -103,7 +103,7 @@ def _bionic_reader(text:str) -> str:
         word = match.group(0)
         if len(word) <=3:
             return f"<b>{word}</b>"
-        
+
         half_length = (len(word)+1) // 2
         return f"<b>{word[:half_length]}</b>{word[half_length:]}"
     return re.sub(r'\b\w+\b', bionic_wording, text)

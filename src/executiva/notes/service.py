@@ -136,7 +136,10 @@ class NoteService:
             school: str| None = None,
             course: str | None = None,
             year: str | None= None,
-            subject: str | None= None
+            subject: str | None= None,
+            *,
+            limit: int=24,
+            offset: int = 0,
     ) -> list[dict]:
         """Encaminha os filtros académicos para o repositório e devolve os apontamentos correspondentes.
         """
@@ -144,7 +147,9 @@ class NoteService:
             school = school,
             course = course,
             year = year,
-            subject = subject
+            subject = subject,
+            limit=limit,
+            offset=offset
         )
 
     def get_my_notes(self, author_email: str, current_user_id: int) -> list[dict]:
@@ -194,11 +199,20 @@ class NoteService:
                 status_code=403,
                 detail="Não tem permissão para efetuar esta ação"
             )
-        stored_names =[]
+        for blob_name in self.repo.get_saved_audio_names(note_id):
+            if self.storage.get_library_audio(blob_name) is None:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Há áudios guardados por migrar para a Biblioteca. Tenta novamente depois da migração.",
+                )
+        stored_names = []
         if note.file_url:
-            stored_names.append(unquote(note.file_url.rsplit("/", 1)[1]))
+            stored_names.append(unquote(note.file_url.rsplit("/", 1)[-1]))
         if note.thumbnail_url:
-            stored_names.append(unquote(note.thumbnail_url.rsplit("/", 1)[1]))
+            stored_names.append(unquote(note.thumbnail_url.rsplit("/", 1)[-1]))
+
+        cached_audio_names = self.repo.get_cached_audio_names(note_id)
+        self.repo.delete_note(note_id)
 
         for stored_name in stored_names:
             try:
@@ -206,9 +220,16 @@ class NoteService:
             except Exception:
                 pass
 
-        self.repo.delete_note(note_id)
+        for blob_name in cached_audio_names:
+            try:
+                self.storage.delete_cached_audio(blob_name)
+            except Exception:
+                pass
+
         return True
 
+    def get_liked_notes(self, user_id: int) -> list[dict]:
+        return self.repo.get_liked_by_user(user_id)
 
     def like_note(self, note_id: str, user_id: int) -> dict:
         """Regista o gosto do utilizador e devolve a contagem atualizada."""

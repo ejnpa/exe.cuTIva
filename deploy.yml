@@ -17,25 +17,72 @@
         src: ./
         dest: /home/emanuel/executiva/
         delete: false
-        rsync_opts: 
+        rsync_opts:
           - "--exclude=.git"
           - "--exclude=__pycache__"
           - "--exclude=.venv"
+          - "--exclude=.venv-wsl/"
+          - "--exclude=certbot/"
           - "--exclude=node_modules"
           - "--exclude=infrastructure/.terraform"
           - "--exclude=media"
           - "--exclude=*.pyc"
           - "--exclude=.env"
-          - "--exclude= infrastructure/terraform.tfstate"
-          - "--exclude= infrastructure/.terraform"
-      become: false   
-      
-    - name: Reconstruir e levantar infraestrutura Docker
-      community.docker.docker_compose_v2:
-          project_src: /home/emanuel/executiva
-          state: present
-          build: always
+          - "--exclude=infrastructure/terraform.tfstate"
+          - "--exclude=infrastructure/.terraform"
+          - "--exclude=.pytest_cache/"
       become: false
+
+    - name: Sincronizar apenas o frontend e remover ficheiros antigos
+      ansible.posix.synchronize:
+        src: ./frontend/
+        dest: /home/emanuel/executiva/frontend/
+        archive: true
+        delete: true
+      become: false
+
+
+    - name: Garantir que a base de dados e o armazenamento estão ativos
+      ansible.builtin.command:
+        argv: [docker, compose, up, -d, --wait, db, azurite]
+        chdir: /home/emanuel/executiva
+
+    - name: Construir a nova imagem da API sem interromper a versão atual
+      ansible.builtin.command:
+        argv: [docker, compose, build, api]
+        chdir: /home/emanuel/executiva
+
+    - name: Migrar dados antes de iniciar a nova API
+      block:
+        - name: Parar a API durante a migração
+          ansible.builtin.command:
+            argv: [docker, compose, stop, api]
+            chdir: /home/emanuel/executiva
+
+        - name: Aplicar as migrações Alembic ao esquema existente
+          ansible.builtin.command:
+            argv: [docker, compose, run, --rm, --no-deps, api, python, -m, scripts.upgrade_schema]
+            chdir: /home/emanuel/executiva
+
+        - name: Copiar áudios já guardados para a Biblioteca permanente
+          ansible.builtin.command:
+            argv: [docker, compose, run, --rm, --no-deps, api, python, -m, scripts.backfill_library_audio]
+            chdir: /home/emanuel/executiva
+
+        - name: Levantar os serviços com a nova imagem
+          ansible.builtin.command:
+            argv: [docker, compose, up, -d, --no-build]
+            chdir: /home/emanuel/executiva
+      rescue:
+        - name: Repor a API anterior se a migração falhar
+          ansible.builtin.command:
+            argv: [docker, compose, start, api]
+            chdir: /home/emanuel/executiva
+          ignore_errors: true
+
+        - name: Interromper o deploy após a falha
+          ansible.builtin.fail:
+            msg: A migração ou a cópia dos áudios falhou. A nova API não foi iniciada.
 
     - name: Limpar cache expirado
       ansible.builtin.cron:
@@ -45,4 +92,4 @@
         hour: "3"
         job: "docker exec -w /app executiva_api python -m scripts.clean_generated_cache"
 
-    
+

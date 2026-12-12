@@ -1,11 +1,11 @@
-# exe.cuTIva - Plataforma de partilha de Apontamentos 
+# exe.cuTIva - Plataforma de partilha de Apontamentos
 
 Uma plataforma para gestão, organização e partilha de apontamentos académicos. Este repositório contém o código base da aplicação
 (Backend e Frontend),desenvolvido para funcionar num ambiente local.
 
 ## Sobre o Projeto
 
-O **exe.cuTIva** surgiu da necessidade de centralizar e organizar o conhecimento gerado durante o percurso académico. 
+O **exe.cuTIva** surgiu da necessidade de centralizar e organizar o conhecimento gerado durante o percurso académico.
 Num ambiente de ensino superior, a quantidade de material de estudo, desde apontamentos de aulas teóricas a guiões de projetos práticos,
 cresce rapidamente a cada semestre. Este projeto foi desenvolvido com o objetivo de criar uma plataforma dedicada onde os estudantes podem
 não só estruturar os seus próprios materiais por curso, ano e disciplina,

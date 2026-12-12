@@ -2,6 +2,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from executiva.notes.models import Notes, NoteLike
+from executiva.artifacts.models import GeneratedCache, SavedArtifact
 
 
 class NotesRepository:
@@ -49,13 +50,27 @@ class NotesRepository:
         self.db.refresh(new_note)
         return new_note
 
-    def delete_note(self, note_id: str):
+    def delete_note(self, note_id: str) -> None:
         """Procura o apontamento pelo identificador e, se existir, remove-o da base de dados e confirma a transação.
         """
         note = self.get_by_id(note_id)
-        if note is not None:
+        if note is None:
+            return
+
+        try:
+            (
+                self.db.query(SavedArtifact)
+                .filter(SavedArtifact.note_id == note_id)
+                .update(
+                    {SavedArtifact.original_available: False},
+                    synchronize_session=False,
+                )
+            )
             self.db.delete(note)
             self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
 
 
     def get_by_id(self, note_id: str) -> Notes | None:
@@ -75,7 +90,9 @@ class NotesRepository:
             course: str | None = None,
             year: str | None= None,
             subject: str | None = None,
-            current_user_id: int | None= None
+            current_user_id: int | None= None,
+            limit: int = 24,
+            offset: int = 0
     ) -> list[dict]:
 
         """Constrói uma consulta de apontamentos aplicando apenas os filtros preenchidos. Os valores especiais Todos e Todas são tratados como ausência de filtro; o resultado é formatado para a API.
@@ -90,7 +107,14 @@ class NotesRepository:
             query = query.filter(Notes.year == year)
         if subject and subject != "Todas":
             query = query.filter(Notes.subject == subject)
-        return self._format_notes(query.all(), current_user_id)
+
+        notes = (
+            query.order_by(Notes.title.asc(), Notes.id.asc())
+            .offset(offset)
+            .limit(limit)
+            .all()
+        )
+        return self._format_notes(notes, current_user_id)
 
     def add_like(self, note_id: str, user_id: int) -> None:
         """Regista o gosto do utilizador, se ainda não existir."""
@@ -121,6 +145,31 @@ class NotesRepository:
             self.db.delete(existing_like)
             self.db.commit()
 
+    def get_cached_audio_names(self, note_id: str) -> list[str]:
+        rows = (
+            self.db.query(GeneratedCache.blob_name)
+            .filter(
+                GeneratedCache.note_id == note_id,
+                GeneratedCache.kind == "audio",
+                GeneratedCache.blob_name.is_not(None)
+            )
+            .all()
+        )
+        return [name for (name,) in rows]
+
+    def get_saved_audio_names(self, note_id: str) -> list[str]:
+        rows = (
+            self.db.query(SavedArtifact.blob_name)
+            .filter(
+                SavedArtifact.note_id == note_id,
+                SavedArtifact.kind == "audio",
+                SavedArtifact.blob_name.is_not(None),
+            )
+            .all()
+        )
+        return [name for (name,) in rows]
+
+
     def count_likes(self, note_id: str) -> int:
         """Conta o número de gostos de um apontamento.
         """
@@ -131,6 +180,13 @@ class NotesRepository:
         )
         return count if count is not None else 0
 
-
+    def get_liked_by_user(self, user_id: int) -> list[dict]:
+        notes =(
+            self.db.query(Notes)
+            .join(NoteLike, NoteLike.note_id == Notes.id)
+            .filter(NoteLike.user_id == user_id)
+            .all()
+        )
+        return self._format_notes(notes, user_id)
 
 

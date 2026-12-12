@@ -141,3 +141,6 @@ yarl==1.25.1
 weasyprint
 gunicorn
 google-cloud-storage
+litellm
+alembic
+lingua-language-detector

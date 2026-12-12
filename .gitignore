@@ -21,3 +21,12 @@ olla*.tfstate
 *.tfstate.*
 .terraform/ma_models/
 .pytest_cache/
+.venv-wsl/
+infrastructure/.terraform/
+*.tfstate
+infrastructure/terraform-state-backup.json
+certbot/
+.env.*
+!.env.example
+__pycache__/
+seed.py

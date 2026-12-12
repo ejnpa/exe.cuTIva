@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, Text
 
 from executiva.db.base import Base
 
@@ -8,3 +8,5 @@ class User(Base):
     username = Column(String, nullable=False)
     email = Column(String, index=True, nullable=False)
     password = Column(String, nullable=False)
+    avatar_data = Column(Text, nullable=True)
+    role = Column(String(20), nullable=False, default="student")

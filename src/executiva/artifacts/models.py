@@ -3,6 +3,7 @@ from sqlalchemy import(
     Column,
     Integer,
     String,
+    Boolean,
     DateTime,
     ForeignKey,
     Text,
@@ -54,18 +55,18 @@ class SavedArtifact(Base):
     )
     cache_key = Column(
         String(64),
-        ForeignKey("generated_cache.cache_key", ondelete="CASCADE"),
         nullable=False
     )
 
     note_id = Column(String, nullable=False)
     note_title = Column(String, nullable=False)
+    original_available = Column(Boolean, nullable=False, default=True)
     kind = Column(String(16), nullable=False)
     variant = Column(String(16), nullable=False)
     source_hash = Column(String(64), nullable=False)
     result_text = Column(Text, nullable=True)
     blob_name = Column(String(255), nullable=True)
-    saved_at = Column(DateTime(timezone=True), default= utc_now(), nullable=False)
+    saved_at = Column(DateTime(timezone=True), default= utc_now, nullable=False)
 
     __table_args__ = (
         UniqueConstraint(

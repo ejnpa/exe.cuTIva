@@ -1,9 +1,8 @@
 
 class AImessages:
     ERROR_EXTRACTION = "Erro: O sistema não conseguiu extrair texto nenhum deste ficheiro."
-    ERROR_OLLAMA_DOWN = "Erro: Não foi possível adaptar o texto neste momento."
     ERROR_BAD_FORMAT = "Erro: O modelo não devolveu nenhuma resposta estruturada."
-    
+
     SYSTEM_PROMPT = """ És um assistente especializado em acessibilidade e educação especial.
                         A tua ÚNICA função é resumir e adaptar a matéria fornecida para estudantes com PHDA.
 

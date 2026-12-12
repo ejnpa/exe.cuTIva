@@ -8,7 +8,7 @@ from executiva.core.config import settings
 from executiva.db.session import get_db
 from executiva.notes.repository import NotesRepository
 from executiva.notes.service import NoteService
-from executiva.ai.service import AIAccessibilityService
+from executiva.ai.service import AIService
 from executiva.storage.factory import get_storage_provider
 
 
@@ -24,21 +24,25 @@ def get_notes_service(
         storage=storage
     )
 
+def get_cache_repository(
+        db: Session = Depends(get_db),
+) -> GeneratedCacheRepository:
+    return GeneratedCacheRepository(
+        db=db,
+        ttl_days = settings.generated_cache_ttl_days
+    )
+
+
 def get_generated_artifact_service(
-        db: Session = Depends(get_db)
+        cache: GeneratedCacheRepository = Depends(get_cache_repository),
 ) -> GeneratedArtifactService:
     """Cria o serviço de artefactos com acesso à base de dados e ao armazenamento."""
-    ttl_days = settings.generated_cache_ttl_days
-    cache = GeneratedCacheRepository(
-        db =db,
-        ttl_days = ttl_days
-    )
 
     return GeneratedArtifactService(
         cache=cache,
         storage = get_storage_provider(),
-        ai_service = AIAccessibilityService(),
+        ai_service = AIService(),
         audio_service = AudioService(),
-        ttl_days= ttl_days
+        ttl_days= settings.generated_cache_ttl_days
     )
 
